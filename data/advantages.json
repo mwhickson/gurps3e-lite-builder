@@ -1,0 +1,49 @@
+{
+  "meta": {
+    "system": "GURPS Lite (3e)",
+    "category": "advantages"
+  },
+  "items": [
+    {
+      "id": "combat-reflexes",
+      "name": "Combat Reflexes",
+      "costType": "fixed",
+      "cost": 15,
+      "page": 9,
+      "effects": [
+        { "target": "activeDefense", "op": "add", "value": 1 }
+      ]
+    },
+    {
+      "id": "acute-sense",
+      "name": "Acute Sense",
+      "costType": "per_level",
+      "costPerLevel": 2,
+      "requiresSpec": ["Hearing", "Taste/Smell", "Vision"],
+      "page": 9,
+      "effects": []
+    },
+    {
+      "id": "magery",
+      "name": "Magical Aptitude (Magery)",
+      "costType": "tiered",
+      "tiers": [
+        { "level": 1, "cost": 15 },
+        { "level": 2, "cost": 25 },
+        { "level": 3, "cost": 35 }
+      ],
+      "page": 10,
+      "effects": [
+        { "target": "spellLearningIQ", "op": "add_level", "value": 1 }
+      ]
+    },
+    {
+      "id": "reputation",
+      "name": "Reputation",
+      "costType": "variable",
+      "notes": "Base 5/level up to +4; modify by affected class (1/2, 1/3) and frequency (1/2, 1/3)",
+      "page": 6,
+      "effects": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "system": "GURPS Lite (3e)",
+    "edition": "June 2003",
+    "stripped": false
+  },
+  "pointCosts": {
+    "1": -80, "2": -70, "3": -60, "4": -50, "5": -40,
+    "6": -30, "7": -20, "8": -15, "9": -10, "10": 0,
+    "11": 10, "12": 20, "13": 30, "14": 45, "15": 60,
+    "16": 80, "17": 100, "18": 125
+  },
+  "above18CostPerLevel": 25,
+  "damageByST": [
+    { "maxST": 4, "thrust": "0", "swing": "0" },
+    { "st": 5, "thrust": "1d-5", "swing": "1d-5" },
+    { "st": 6, "thrust": "1d-4", "swing": "1d-4" },
+    { "st": 7, "thrust": "1d-3", "swing": "1d-3" },
+    { "st": 8, "thrust": "1d-3", "swing": "1d-2" },
+    { "st": 9, "thrust": "1d-2", "swing": "1d-1" },
+    { "st": 10, "thrust": "1d-2", "swing": "1d" },
+    { "st": 11, "thrust": "1d-1", "swing": "1d+1" },
+    { "st": 12, "thrust": "1d-1", "swing": "1d+2" },
+    { "st": 13, "thrust": "1d", "swing": "2d-1" },
+    { "st": 14, "thrust": "1d", "swing": "2d" },
+    { "st": 15, "thrust": "1d+1", "swing": "2d+1" },
+    { "st": 16, "thrust": "1d+1", "swing": "2d+2" },
+    { "st": 17, "thrust": "1d+2", "swing": "3d-1" },
+    { "st": 18, "thrust": "1d+2", "swing": "3d" },
+    { "st": 19, "thrust": "2d-1", "swing": "3d+1" },
+    { "st": 20, "thrust": "2d-1", "swing": "3d+2" }
+  ],
+  "encumbranceLevels": [
+    { "level": 0, "name": "None", "multiplier": 2, "movePenalty": 0 },
+    { "level": 1, "name": "Light", "multiplier": 4, "movePenalty": 1 },
+    { "level": 2, "name": "Medium", "multiplier": 6, "movePenalty": 2 },
+    { "level": 3, "name": "Heavy", "multiplier": 12, "movePenalty": 3 },
+    { "level": 4, "name": "Extra-Heavy", "multiplier": 20, "movePenalty": 4 }
+  ],
+  "startingWealthByEra": {
+    "fantasy_medieval": 1000,
+    "late_19th_early_20th": 750,
+    "mid_20th": 5000,
+    "modern_scifi": 15000
+  }
+}

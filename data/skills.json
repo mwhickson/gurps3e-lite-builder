@@ -1,0 +1,47 @@
+{
+  "meta": {
+    "system": "GURPS Lite (3e)",
+    "category": "skills"
+  },
+  "costTables": {
+    "physical": {
+      "easy":   { "-3": 0.5, "-2": 0.5, "-1": 0.5, "0": 1, "1": 2, "2": 4,  "3": 8,  "4": 16 },
+      "average":{ "-3": null, "-2": 0.5, "-1": 1,   "0": 2, "1": 4, "2": 8,  "3": 16, "4": 24 },
+      "hard":   { "-3": null, "-2": null, "-1": 1,  "0": 2, "1": 4, "2": 8,  "3": 16, "4": 24 },
+      "stepAbove4PerLevel": 8
+    },
+    "mental": {
+      "easy":     { "-4": null, "-3": null, "-2": 0.5, "-1": 0.5, "0": 1, "1": 2, "2": 4,  "stepAbove2PerLevel": 2 },
+      "average":  { "-4": null, "-3": 0.5,  "-2": 0.5, "-1": 1,   "0": 2, "1": 4, "2": 6,  "stepAbove2PerLevel": 2 },
+      "hard":     { "-4": null, "-3": 0.5,  "-2": 1,   "-1": 2,   "0": 4, "1": 6, "2": 8,  "stepAbove2PerLevel": 2 },
+      "veryHard": { "-4": 0.5,  "-3": 1,    "-2": 2,   "-1": 4,   "0": 8, "1": 12,"2": 16, "stepAbove2PerLevel": 4 }
+    }
+  },
+  "items": [
+    {
+      "id": "broadsword",
+      "name": "Broadsword",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        { "stat": "DX", "mod": -5 },
+        { "skill": "shortsword", "mod": -2 },
+        { "skill": "force-sword", "mod": -3 }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "computer-programming",
+      "name": "Computer Programming",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [],
+      "page": 15
+    }
+  ]
+}

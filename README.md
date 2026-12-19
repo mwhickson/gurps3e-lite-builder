@@ -1,0 +1,41 @@
+# GURPS 3e Lite Character Builder
+
+> **AI Collaboration Notice:** This project was developed with AI assistance (Gemini). If you prefer repositories without AI-assisted code, documentation, or planning, feel free to stop here.
+
+A lightweight, data-driven character builder for **GURPS Third Edition (Lite)**, built with vanilla HTML, CSS, and JavaScript. It is designed to keep rules data cleanly separated from application logic, avoid heavy frontend dependencies, and make game data easy to inspect, swap, or strip.
+
+## Goals & Design Notes
+
+- **Rules Scope:** Anchored to the June 2003 edition of *GURPS Lite* (and quick-reference tables), covering attributes, derived stats, advantages, disadvantages, quirks, skills, optional spells, and equipment.
+- **Strippable Data Layer:** All tables and trait definitions live under `data/` as JSON so the rules engine stays decoupled from copyrighted text/tables.
+- **Modernized 3e Styling:** Aims for the utilitarian clarity of 3rd Edition without heavy black sheet borders, pairing a clean desktop layout with a `@media print` stylesheet.
+- **Local-First Persistence:** Built around `localStorage` auto-save, JSON import/export, and print-to-PDF output.
+
+## Project Layout
+
+```text
+gurps3e-lite-builder/
+├── index.html
+├── styles.css
+├── app.js
+├── LICENSE.md
+├── README.md
+└── data/
+    ├── attributes.json
+    ├── advantages.json
+    ├── disadvantages.json
+    ├── skills.json
+    └── equipment.json
+```
+
+## Attribution & Legal Notice
+
+This is a personal, non-commercial fan utility.
+
+- GURPS is a registered trademark of Steve Jackson Games Incorporated.
+
+- GURPS Lite rules and abridged text are copyright Steve Jackson Games Incorporated (with GURPS Lite abridged rules credited to Sean Punch).
+
+- This project is not affiliated with, sponsored by, or endorsed by Steve Jackson Games.
+
+- See LICENSE.md for additional project notes.
