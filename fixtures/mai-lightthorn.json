@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "name": "Mai Lightthorn",
+    "player": "Matthew",
+    "appearanceText": "5'7\", 125 lbs, weathered grin, blaster-scorched flight jacket",
+    "story": "Outer-rim smuggler; talks fast, shoots first when negotiations fail",
+    "age": 28,
+    "tl": 9,
+    "era": "modern_scifi",
+    "pointBudget": 100,
+    "disadvantageLimit": -40,
+    "quirkLimit": 5,
+    "includeMagic": false
+  },
+  "attributes": { "ST": 8, "DX": 15, "IQ": 12, "HT": 12 },
+  "advantages": [
+    { "id": "absolute-direction" },
+    { "id": "combat-reflexes" },
+    { "id": "danger-sense" }
+  ],
+  "disadvantages": [
+    { "id": "enemy", "costOverride": -15, "notes": "Syndicate enforcers (6 or less)" },
+    { "id": "overconfidence" },
+    { "id": "wealth-poor" }
+  ],
+  "quirks": [
+    { "text": "Never admits the hyperdrive is held together with tape", "cost": -1 },
+    { "text": "Prefers cash or spice over corporate credits", "cost": -1 },
+    { "text": "Compulsively checks sightlines in cantinas", "cost": -1 },
+    { "text": "Soft spot for stray droids and bad pilots", "cost": -1 },
+    { "text": "Refuses to fly a ship with a boring name", "cost": -1 }
+  ],
+  "skills": [
+    { "id": "area-knowledge", "points": 2 },
+    { "id": "fast-talk", "points": 2 },
+    { "id": "guns", "spec": "Pistol", "tl": 9, "points": 4 },
+    { "id": "knife", "points": 4 },
+    { "id": "lockpicking", "tl": 9, "points": 2 },
+    { "id": "piloting", "tl": 9, "points": 4 },
+    { "id": "stealth", "points": 2 },
+    { "id": "streetwise", "points": 2 },
+    { "id": "traps", "tl": 9, "points": 2 }
+  ],
+  "spells": [],
+  "equipment": {
+    "armorId": "leather-jacket",
+    "shieldId": null,
+    "weapons": [
+      { "category": "firearms", "id": "blaster", "qty": 1 },
+      { "category": "melee", "id": "dagger", "qty": 1 }
+    ],
+    "gear": [
+      { "name": "Flight boots and utility belt", "cost": 120, "weight": 3, "qty": 1 },
+      { "name": "Lockpick set (TL9)", "cost": 150, "weight": 0.5, "qty": 1 }
+    ]
+  }
+}
