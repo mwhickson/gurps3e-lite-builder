@@ -1,49 +1,55 @@
 {
   "meta": {
     "system": "GURPS Lite (3e)",
-    "category": "advantages"
+    "category": "advantages",
+    "stripped": false
   },
   "items": [
-    {
-      "id": "combat-reflexes",
-      "name": "Combat Reflexes",
-      "costType": "fixed",
-      "cost": 15,
-      "page": 9,
-      "effects": [
-        { "target": "activeDefense", "op": "add", "value": 1 }
-      ]
-    },
-    {
-      "id": "acute-sense",
-      "name": "Acute Sense",
-      "costType": "per_level",
-      "costPerLevel": 2,
-      "requiresSpec": ["Hearing", "Taste/Smell", "Vision"],
-      "page": 9,
-      "effects": []
-    },
-    {
-      "id": "magery",
-      "name": "Magical Aptitude (Magery)",
-      "costType": "tiered",
-      "tiers": [
-        { "level": 1, "cost": 15 },
-        { "level": 2, "cost": 25 },
-        { "level": 3, "cost": 35 }
-      ],
-      "page": 10,
-      "effects": [
-        { "target": "spellLearningIQ", "op": "add_level", "value": 1 }
-      ]
-    },
-    {
-      "id": "reputation",
-      "name": "Reputation",
-      "costType": "variable",
-      "notes": "Base 5/level up to +4; modify by affected class (1/2, 1/3) and frequency (1/2, 1/3)",
-      "page": 6,
-      "effects": []
-    }
+    { "id": "absolute-direction", "name": "Absolute Direction", "costType": "fixed", "cost": 5, "page": 9, "effects": [] },
+    { "id": "acute-hearing", "name": "Acute Hearing", "costType": "per_level", "costPerLevel": 2, "page": 9, "effects": [] },
+    { "id": "acute-taste-smell", "name": "Acute Taste/Smell", "costType": "per_level", "costPerLevel": 2, "page": 9, "effects": [] },
+    { "id": "acute-vision", "name": "Acute Vision", "costType": "per_level", "costPerLevel": 2, "page": 9, "effects": [] },
+    { "id": "alertness", "name": "Alertness", "costType": "per_level", "costPerLevel": 5, "page": 9, "effects": [] },
+    { "id": "ally", "name": "Ally", "costType": "variable", "notes": "51-75 pts: 0; 76-100: 5; 101-150: 10; modified by frequency", "page": 8, "effects": [] },
+    { "id": "ambidexterity", "name": "Ambidexterity", "costType": "fixed", "cost": 10, "page": 5, "effects": [] },
+    { "id": "animal-empathy", "name": "Animal Empathy", "costType": "fixed", "cost": 5, "page": 9, "effects": [] },
+    { "id": "appearance-attractive", "name": "Appearance: Attractive", "costType": "fixed", "cost": 5, "page": 5, "effects": [] },
+    { "id": "appearance-handsome-beautiful", "name": "Appearance: Handsome / Beautiful", "costType": "fixed", "cost": 15, "page": 5, "effects": [] },
+    { "id": "appearance-very-handsome-beautiful", "name": "Appearance: Very Handsome / Beautiful", "costType": "fixed", "cost": 25, "page": 5, "effects": [] },
+    { "id": "charisma", "name": "Charisma", "costType": "per_level", "costPerLevel": 5, "page": 5, "effects": [] },
+    { "id": "clerical-investment", "name": "Clerical Investment", "costType": "per_level", "costPerLevel": 5, "page": 6, "effects": [] },
+    { "id": "combat-reflexes", "name": "Combat Reflexes", "costType": "fixed", "cost": 15, "page": 9, "effects": [{ "target": "activeDefense", "op": "add", "value": 1 }] },
+    { "id": "common-sense", "name": "Common Sense", "costType": "fixed", "cost": 10, "page": 9, "effects": [] },
+    { "id": "danger-sense", "name": "Danger Sense", "costType": "fixed", "cost": 15, "page": 9, "effects": [] },
+    { "id": "daredevil", "name": "Daredevil", "costType": "fixed", "cost": 15, "page": 9, "effects": [] },
+    { "id": "double-jointed", "name": "Double-Jointed", "costType": "fixed", "cost": 5, "page": 9, "effects": [] },
+    { "id": "empathy", "name": "Empathy", "costType": "fixed", "cost": 15, "page": 9, "effects": [] },
+    { "id": "high-pain-threshold", "name": "High Pain Threshold", "costType": "fixed", "cost": 10, "page": 9, "effects": [] },
+    { "id": "high-technology", "name": "High Technology", "costType": "tiered", "tiers": [{ "level": 1, "cost": 20 }, { "level": 2, "cost": 50 }, { "level": 3, "cost": 100 }], "page": 10, "effects": [] },
+    { "id": "disease-resistant", "name": "Disease Resistant", "costType": "fixed", "cost": 5, "page": 10, "effects": [] },
+    { "id": "immunity-to-disease", "name": "Immunity to Disease", "costType": "fixed", "cost": 10, "requiresMinHT": 12, "page": 10, "effects": [] },
+    { "id": "language-talent", "name": "Language Talent", "costType": "per_level", "costPerLevel": 2, "page": 10, "effects": [] },
+    { "id": "legal-enforcement-powers", "name": "Legal Enforcement Powers", "costType": "tiered", "tiers": [{ "level": 1, "cost": 5 }, { "level": 2, "cost": 10 }, { "level": 3, "cost": 15 }], "page": 6, "effects": [] },
+    { "id": "literacy", "name": "Literacy", "costType": "variable", "notes": "0/5/10 pts depending on campaign literacy norm", "page": 10, "effects": [] },
+    { "id": "luck", "name": "Luck", "costType": "tiered", "tiers": [{ "level": 1, "cost": 15 }, { "level": 2, "cost": 30 }, { "level": 3, "cost": 60 }], "page": 10, "effects": [] },
+    { "id": "magery", "name": "Magical Aptitude (Magery)", "costType": "tiered", "tiers": [{ "level": 1, "cost": 15 }, { "level": 2, "cost": 25 }, { "level": 3, "cost": 35 }], "page": 10, "effects": [{ "target": "spellLearningIQ", "op": "add_level", "value": 1 }] },
+    { "id": "military-rank", "name": "Military Rank", "costType": "per_level", "costPerLevel": 5, "maxLevel": 8, "page": 6, "effects": [] },
+    { "id": "musical-ability", "name": "Musical Ability", "costType": "per_level", "costPerLevel": 1, "page": 10, "effects": [] },
+    { "id": "night-vision", "name": "Night Vision", "costType": "fixed", "cost": 10, "page": 10, "effects": [] },
+    { "id": "patron", "name": "Patron", "costType": "variable", "notes": "10/15/25/30 base + gear/special bonuses, modified by frequency", "page": 8, "effects": [] },
+    { "id": "rapid-healing", "name": "Rapid Healing", "costType": "fixed", "cost": 5, "requiresMinHT": 10, "page": 10, "effects": [] },
+    { "id": "very-rapid-healing", "name": "Very Rapid Healing", "costType": "fixed", "cost": 15, "requiresMinHT": 10, "page": 10, "effects": [] },
+    { "id": "reputation", "name": "Reputation", "costType": "variable", "notes": "5/level up to +4, modified by affected class and frequency", "page": 6, "effects": [] },
+    { "id": "resistant-to-poison", "name": "Resistant to Poison", "costType": "fixed", "cost": 5, "page": 10, "effects": [] },
+    { "id": "single-minded", "name": "Single-Minded", "costType": "fixed", "cost": 5, "page": 10, "effects": [] },
+    { "id": "status", "name": "Status", "costType": "per_level", "costPerLevel": 5, "page": 7, "effects": [] },
+    { "id": "strong-will", "name": "Strong Will", "costType": "per_level", "costPerLevel": 4, "excludes": ["weak-will"], "page": 10, "effects": [] },
+    { "id": "toughness", "name": "Toughness", "costType": "tiered", "tiers": [{ "level": 1, "cost": 10 }, { "level": 2, "cost": 25 }], "page": 10, "effects": [{ "target": "dr", "op": "add_level", "value": 1 }] },
+    { "id": "voice", "name": "Voice", "costType": "fixed", "cost": 10, "page": 5, "effects": [] },
+    { "id": "wealth-comfortable", "name": "Wealth: Comfortable", "costType": "fixed", "cost": 10, "multiplier": 2, "page": 8, "effects": [] },
+    { "id": "wealth-wealthy", "name": "Wealth: Wealthy", "costType": "fixed", "cost": 20, "multiplier": 5, "page": 8, "effects": [] },
+    { "id": "wealth-very-wealthy", "name": "Wealth: Very Wealthy", "costType": "fixed", "cost": 30, "multiplier": 20, "page": 8, "effects": [] },
+    { "id": "wealth-filthy-rich", "name": "Wealth: Filthy Rich", "costType": "fixed", "cost": 50, "multiplier": 100, "page": 8, "effects": [] },
+    { "id": "wealth-multimillionaire", "name": "Wealth: Multimillionaire", "costType": "per_level", "costPerLevel": 25, "requires": ["wealth-filthy-rich"], "page": 8, "effects": [] }
   ]
 }

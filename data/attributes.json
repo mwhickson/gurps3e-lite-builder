@@ -2,6 +2,7 @@
   "meta": {
     "system": "GURPS Lite (3e)",
     "edition": "June 2003",
+    "attribution": "GURPS is a registered trademark of Steve Jackson Games Incorporated. GURPS Lite copyright SJG; abridged rules by Sean Punch.",
     "stripped": false
   },
   "pointCosts": {
@@ -11,6 +12,7 @@
     "16": 80, "17": 100, "18": 125
   },
   "above18CostPerLevel": 25,
+  "disadvantageThreshold": 7,
   "damageByST": [
     { "maxST": 4, "thrust": "0", "swing": "0" },
     { "st": 5, "thrust": "1d-5", "swing": "1d-5" },
@@ -29,6 +31,21 @@
     { "st": 18, "thrust": "1d+2", "swing": "3d" },
     { "st": 19, "thrust": "2d-1", "swing": "3d+1" },
     { "st": 20, "thrust": "2d-1", "swing": "3d+2" }
+  ],
+  "heightWeightByST": [
+    { "maxST": 4, "height": "5'2\" or less", "weight": 120 },
+    { "st": 5, "height": "5'4\"", "weight": 130 },
+    { "st": 6, "height": "5'5\"", "weight": 135 },
+    { "st": 7, "height": "5'6\"", "weight": 135 },
+    { "st": 8, "height": "5'7\"", "weight": 140 },
+    { "st": 9, "height": "5'8\"", "weight": 145 },
+    { "st": 10, "height": "5'9\"", "weight": 150 },
+    { "st": 11, "height": "5'10\"", "weight": 155 },
+    { "st": 12, "height": "5'11\"", "weight": 160 },
+    { "st": 13, "height": "6'0\"", "weight": 165 },
+    { "st": 14, "height": "6'1\"", "weight": 170 },
+    { "st": 15, "height": "6'2\"", "weight": 180 },
+    { "minST": 16, "height": "6'3\" or more", "weight": 190 }
   ],
   "encumbranceLevels": [
     { "level": 0, "name": "None", "multiplier": 2, "movePenalty": 0 },
