@@ -315,6 +315,22 @@ button.danger {
   margin-bottom: 0.4rem;
 }
 
+.portrait-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+}
+
+.portrait-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fafafa;
+}
+
 .story-text {
   margin: 0;
   font-size: 0.9rem;

@@ -231,12 +231,16 @@
             <label class="field">
               Portrait
               <input type="file" id="edit-portrait" accept="image/*" />
+              <span id="portrait-status" class="muted note-line">No portrait loaded.</span>
             </label>
             <div class="field">
               <span>&nbsp;</span>
-              <button type="button" id="btn-clear-portrait">Remove Portrait</button>
+              <div class="portrait-actions">
+                <img id="portrait-thumb" class="portrait-thumb" alt="Portrait preview" hidden />
+                <button type="button" id="btn-clear-portrait" disabled>Remove Portrait</button>
+              </div>
             </div>
-          </div>          
+          </div> 
           <div class="field-row">
             <label class="field">Age <input type="number" id="edit-age" min="1" max="500" /></label>
             <label class="field">TL <input type="number" id="edit-tl" min="0" max="12" /></label>

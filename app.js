@@ -14,6 +14,7 @@ import { evaluateWeaponModifiers, evaluateArmorFlags } from "./combat.js";
 import { downloadCharacterJSON, readUploadedFileText } from "./io.js";
 
 const STORAGE_KEY = "gurps3e_lite_character_v1";
+const MAX_PORTRAIT_BYTES = 600 * 1024;
 
 const DEFAULT_CHARACTER = {
   meta: {
@@ -414,6 +415,19 @@ export function computeCharacter(charState, data) {
     warnings.push(`Starting skill points (${skillsTotal}) exceed 2x age (${skillCap}).`);
   }
 
+  if (armorFlags?.combatPenalty) {
+    warnings.push(`Armor imposes ${armorFlags.combatPenalty} to combat skills.`);
+  }
+  if (armorFlags?.perceptionPenalty) {
+    warnings.push(`Armor imposes ${armorFlags.perceptionPenalty} to Vision/Hearing.`);
+  }
+  if (encumbrance.level >= 2) {
+    warnings.push(`Encumbrance is ${encumbrance.name} (${gearWeight.toFixed(2)} / ${attrs.ST * 20} lb).`);
+  }
+  if (computedSkills.some((s) => s.level == null && s.points > 0)) {
+    warnings.push("One or more skills have points but no computed level (check data/points).");
+  }
+
   return {
     summary: {
       attributes: attributesTotal,
@@ -429,6 +443,7 @@ export function computeCharacter(charState, data) {
     attrPoints,
     basicDamage,
     basicSpeed,
+    move,
     encumbrance: {
       ...encumbrance,
       totalWeight: Number(gearWeight.toFixed(2)),
@@ -456,25 +471,62 @@ export function computeCharacter(charState, data) {
 }
 
 export function saveCharacter(state) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return { ok: true };
+  } catch (err) {
+    const quota =
+      err?.name === "QuotaExceededError" ||
+      err?.name === "NS_ERROR_DOM_QUOTA_REACHED";
+    return {
+      ok: false,
+      message: quota
+        ? "Could not save: browser storage is full (a portrait can be large). Try removing the portrait or exporting JSON."
+        : `Could not save character: ${err?.message || err}`
+    };
+  }
 }
 
 export function loadCharacter() {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return structuredClone(DEFAULT_CHARACTER);
-  return {
-    ...structuredClone(DEFAULT_CHARACTER),
-    ...JSON.parse(raw),
-    meta: { ...DEFAULT_CHARACTER.meta, ...(JSON.parse(raw).meta || {}) },
-    attributes: {
-      ...DEFAULT_CHARACTER.attributes,
-      ...(JSON.parse(raw).attributes || {})
-    }
-  };
+  if (!raw) return { state: structuredClone(DEFAULT_CHARACTER), error: null };
+  try {
+    const parsed = JSON.parse(raw);
+    const state = normalizeTraitCostSigns({
+      ...structuredClone(DEFAULT_CHARACTER),
+      ...parsed,
+      meta: { ...DEFAULT_CHARACTER.meta, ...(parsed.meta || {}) },
+      attributes: {
+        ...DEFAULT_CHARACTER.attributes,
+        ...(parsed.attributes || {})
+      }
+    });
+    return { state, error: null };
+  } catch (err) {
+    return {
+      state: structuredClone(DEFAULT_CHARACTER),
+      error: `Saved character data was invalid and could not be loaded (${err?.message || err}). Started fresh.`
+    };
+  }
 }
 
 export function exportCharacterJSON(state) {
   return JSON.stringify(state, null, 2);
+}
+
+function normalizeTraitCostSigns(state) {
+  // Advantages cost points (positive); disadvantages refund points (negative).
+  for (const a of state.advantages || []) {
+    if (typeof a.costOverride === "number" && Number.isFinite(a.costOverride)) {
+      a.costOverride = Math.abs(a.costOverride);
+    }
+  }
+  for (const d of state.disadvantages || []) {
+    if (typeof d.costOverride === "number" && Number.isFinite(d.costOverride)) {
+      d.costOverride = -Math.abs(d.costOverride);
+    }
+  }
+  return state;
 }
 
 export function importCharacterJSON(jsonText) {
@@ -482,7 +534,7 @@ export function importCharacterJSON(jsonText) {
   if (!parsed || typeof parsed !== "object" || !parsed.attributes) {
     throw new Error("Invalid character JSON payload.");
   }
-  return {
+  const merged = {
     ...structuredClone(DEFAULT_CHARACTER),
     ...parsed,
     meta: { ...DEFAULT_CHARACTER.meta, ...(parsed.meta || {}) },
@@ -491,6 +543,7 @@ export function importCharacterJSON(jsonText) {
       ...(parsed.attributes || {})
     }
   };
+  return normalizeTraitCostSigns(merged);
 }
 
 function setText(id, text) {
@@ -562,11 +615,7 @@ function renderSheet(state, computed, data) {
   setText("stat-speed", computed.basicSpeed);
 
   const enc = computed.encumbrance;
-  const move = Math.max(
-    1,
-    Math.floor(computed.basicSpeed + (computed.computedSkills.find((s) => s.id === "running")?.level ? computed.computedSkills.find((s) => s.id === "running").level / 8 : 0) - enc.movePenalty)
-  );
-  setText("stat-move", move);
+  setText("stat-move", computed.move);
   setText("stat-dr", computed.defenses.damageResistanceTotal);
   setText("stat-pd", computed.defenses.passiveDefenseTotal);
   setText("stat-dodge", computed.defenses.dodge);
@@ -621,7 +670,10 @@ function renderSheet(state, computed, data) {
   setText("total-disadvantages", computed.summary.disadvantages);
   setText("total-quirks", computed.summary.quirks);
   setText("total-skills", computed.summary.skills);
-  setText("total-wealth", `$${computed.economy.remainingWealth} left`);
+  setText(
+    "total-wealth",
+    `$${computed.economy.remainingWealth} left / $${computed.economy.startingWealth} (gear $${computed.economy.gearCost})`
+  );
 
   const flags = computed.defenses.armorFlags;
   const flagNotes = [];
@@ -733,6 +785,35 @@ function resizePortraitFile(file, maxSize = 240, quality = 0.82) {
   });
 }
 
+function portraitByteSize(dataUrl) {
+  if (!dataUrl || typeof dataUrl !== "string") return 0;
+  const comma = dataUrl.indexOf(",");
+  if (comma === -1) return 0;
+  const b64 = dataUrl.slice(comma + 1);
+  const padding = (b64.match(/=+$/) || [""])[0].length;
+  return Math.floor((b64.length * 3) / 4) - padding;
+}
+
+function syncPortraitUI(state) {
+  const status = document.getElementById("portrait-status");
+  const thumb = document.getElementById("portrait-thumb");
+  const clearBtn = document.getElementById("btn-clear-portrait");
+  const hasPortrait = Boolean(state.meta?.portraitDataUrl);
+
+  if (status) {
+    status.textContent = hasPortrait
+      ? "Portrait loaded (saved with this character)."
+      : "No portrait loaded.";
+  }
+  if (thumb) {
+    thumb.hidden = !hasPortrait;
+    thumb.src = hasPortrait ? state.meta.portraitDataUrl : "";
+  }
+  if (clearBtn) {
+    clearBtn.disabled = !hasPortrait;
+  }
+}
+
 async function boot() {
   const statusEl = document.getElementById("status");
   const summaryEl = document.getElementById("summary");
@@ -740,7 +821,9 @@ async function boot() {
   try {
     const data = await loadDataPack("./data");
     const index = createCatalogIndex(data);
-    let state = loadCharacter();
+    const loaded = loadCharacter();
+    let state = loaded.state;
+    let startupMessage = loaded.error;
 
     const drawer = document.getElementById("editor-drawer");
     fillSelect(document.getElementById("pick-adv"), data.advantages?.items || []);
@@ -749,7 +832,7 @@ async function boot() {
     fillSelect(document.getElementById("pick-armor"), data.equipment?.armor || [], true);
     fillSelect(document.getElementById("pick-shield"), data.equipment?.shields || [], true);
 
-    const wireTraitPicker = (selectId, levelId, costId, hintId, catalogMap) => {
+    const wireTraitPicker = (selectId, levelId, costId, hintId, catalogMap, kind) => {
       const sel = document.getElementById(selectId);
       const lvl = document.getElementById(levelId);
       const cost = document.getElementById(costId);
@@ -766,12 +849,24 @@ async function boot() {
         if (cost) {
           cost.hidden = !isVariable;
           cost.value = "";
+          cost.placeholder = kind === "disadvantage" ? "Pts (refund)" : "Pts";
+          cost.min = "0";
         }
         if (hint) {
-          if (type === "fixed") hint.textContent = `Fixed cost: ${def.cost ?? 0} pts`;
-          else if (type === "per_level") hint.textContent = `${def.costPerLevel ?? 0} pts per level`;
-          else if (type === "tiered") hint.textContent = "Select tier/level above";
-          else hint.textContent = "Variable cost — enter point cost manually.";
+          let base = "";
+          if (type === "fixed") base = `Fixed cost: ${def.cost ?? 0} pts`;
+          else if (type === "per_level") base = `${def.costPerLevel ?? 0} pts per level`;
+          else if (type === "tiered") base = "Select tier/level above";
+          else {
+            base =
+              kind === "disadvantage"
+                ? "Variable cost — enter points as a positive number (it will be applied as a refund/negative)."
+                : "Variable cost — enter point cost as a positive number.";
+          }
+          const eligibility = checkTraitEligibility(def, state, index);
+          hint.textContent = eligibility.eligible
+            ? base
+            : `${base}  |  Not eligible: ${eligibility.reasons.join("; ")}`;
         }
       };
 
@@ -779,8 +874,8 @@ async function boot() {
       sync();
     };
 
-    wireTraitPicker("pick-adv", "pick-adv-level", "pick-adv-cost", "pick-adv-hint", index.byId.advantage);
-    wireTraitPicker("pick-dis", "pick-dis-level", "pick-dis-cost", "pick-dis-hint", index.byId.disadvantage);    
+    wireTraitPicker("pick-adv", "pick-adv-level", "pick-adv-cost", "pick-adv-hint", index.byId.advantage, "advantage");
+    wireTraitPicker("pick-dis", "pick-dis-level", "pick-dis-cost", "pick-dis-hint", index.byId.disadvantage, "disadvantage");
     
     const sheetEl = document.querySelector(".sheet");
     const tallyBar = document.getElementById("tally-bar");
@@ -805,8 +900,16 @@ async function boot() {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
-        state.meta.portraitDataUrl = await resizePortraitFile(file, 240, 0.82);
+        const dataUrl = await resizePortraitFile(file, 240, 0.82);
+        const bytes = portraitByteSize(dataUrl);
+        if (bytes > MAX_PORTRAIT_BYTES) {
+          throw new Error(
+            `Image is still too large after resizing (${Math.round(bytes / 1024)} KB). Try a smaller image.`
+          );
+        }
+        state.meta.portraitDataUrl = dataUrl;
         refresh();
+        if (statusEl) statusEl.textContent = "Portrait loaded.";
       } catch (err) {
         if (statusEl) statusEl.textContent = `Portrait error: ${err.message}`;
       } finally {
@@ -815,8 +918,10 @@ async function boot() {
     });
 
     document.getElementById("btn-clear-portrait")?.addEventListener("click", () => {
+      if (!state.meta.portraitDataUrl) return;
       state.meta.portraitDataUrl = "";
       refresh();
+      if (statusEl) statusEl.textContent = "Portrait removed.";
     });
 
     const weaponCatSel = document.getElementById("pick-weapon-cat");
@@ -845,6 +950,7 @@ async function boot() {
 
       document.getElementById("pick-armor").value = state.equipment.armorId || "";
       document.getElementById("pick-shield").value = state.equipment.shieldId || "";
+      syncPortraitUI(state);
     };
 
     const renderEditorLists = () => {
@@ -906,16 +1012,23 @@ async function boot() {
       );
     };
 
-    const refresh = () => {
-      saveCharacter(state);
+    const refresh = (statusMessage) => {
+      const saveResult = saveCharacter(state);
       const computed = computeCharacter(state, data);
       if (statusEl) {
-        statusEl.textContent = data.isStripped
-          ? "Stripped data pack; fallback rules active."
-          : "Data pack loaded.";
+        if (!saveResult.ok) {
+          statusEl.textContent = saveResult.message;
+        } else if (statusMessage) {
+          statusEl.textContent = statusMessage;
+        } else {
+          statusEl.textContent = data.isStripped
+            ? "Stripped data pack; fallback rules active."
+            : "Data pack loaded.";
+        }
       }
       renderSheet(state, computed, data);
       renderEditorLists();
+      syncPortraitUI(state);
       if (summaryEl) {
         summaryEl.textContent = JSON.stringify(
           {
@@ -927,7 +1040,8 @@ async function boot() {
               hitPenalty: w.hitPenalty,
               combatNotes: w.combatNotes
             })),
-            warnings: computed.warnings
+            warnings: computed.warnings,
+            save: saveResult
           },
           null,
           2
@@ -972,10 +1086,18 @@ async function boot() {
     }
 
     // Trait / skill / equipment adders
-    const addTrait = (selectId, levelId, costId, targetList, catalogMap) => {
+    const addTrait = (selectId, levelId, costId, targetList, catalogMap, kind) => {
       const id = document.getElementById(selectId).value;
       const def = catalogMap.get(id);
       if (!id || !def) return;
+
+      const eligibility = checkTraitEligibility(def, state, index);
+      if (!eligibility.eligible) {
+        if (statusEl) {
+          statusEl.textContent = `Cannot add ${def.name}: ${eligibility.reasons.join("; ")}`;
+        }
+        return;
+      }
 
       const entry = { id };
       const lvlEl = document.getElementById(levelId);
@@ -984,17 +1106,21 @@ async function boot() {
         entry.level = Math.max(1, Number(lvlEl.value) || 1);
       }
       if (costEl && !costEl.hidden && costEl.value !== "") {
-        entry.costOverride = Number(costEl.value);
+        const raw = Number(costEl.value);
+        if (Number.isFinite(raw)) {
+          // Advantages cost points (positive); disadvantages refund points (negative).
+          entry.costOverride = kind === "disadvantage" ? -Math.abs(raw) : Math.abs(raw);
+        }
       }
       targetList.push(entry);
       refresh();
     };
 
     document.getElementById("btn-add-adv")?.addEventListener("click", () => {
-      addTrait("pick-adv", "pick-adv-level", "pick-adv-cost", state.advantages, index.byId.advantage);
+      addTrait("pick-adv", "pick-adv-level", "pick-adv-cost", state.advantages, index.byId.advantage, "advantage");
     });
     document.getElementById("btn-add-dis")?.addEventListener("click", () => {
-      addTrait("pick-dis", "pick-dis-level", "pick-dis-cost", state.disadvantages, index.byId.disadvantage);
+      addTrait("pick-dis", "pick-dis-level", "pick-dis-cost", state.disadvantages, index.byId.disadvantage, "disadvantage");
     });
     document.getElementById("btn-add-quirk")?.addEventListener("click", () => {
       const input = document.getElementById("input-quirk");
@@ -1059,37 +1185,42 @@ async function boot() {
     document.getElementById("input-import")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const text = await readUploadedFileText(file);
-      state = importCharacterJSON(text);
-      syncInputsFromState();
-      refresh();
-      e.target.value = "";
+      try {
+        const text = await readUploadedFileText(file);
+        state = importCharacterJSON(text);
+        syncInputsFromState();
+        refresh("Character imported.");
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Import failed: ${err.message}`;
+      } finally {
+        e.target.value = "";
+      }
     });
     document.getElementById("btn-print")?.addEventListener("click", () => window.print());
     document.getElementById("btn-reset")?.addEventListener("click", () => {
       state = structuredClone(DEFAULT_CHARACTER);
       syncInputsFromState();
-      refresh();
+      refresh("Character reset.");
     });
 
     window.gurpsApp = {
       data,
       getState: () => state,
       setState: (next) => {
-        state = next;
+        state = normalizeTraitCostSigns(next);
         syncInputsFromState();
         return refresh();
       },
       reset: () => {
         state = structuredClone(DEFAULT_CHARACTER);
         syncInputsFromState();
-        return refresh();
+        return refresh("Character reset.");
       },
       exportJSON: () => exportCharacterJSON(state),
       importJSON: (text) => {
         state = importCharacterJSON(text);
         syncInputsFromState();
-        return refresh();
+        return refresh("Character imported.");
       },
       compute: () => computeCharacter(state, data),
       calcDutyCost,
@@ -1108,7 +1239,7 @@ async function boot() {
     };
 
     syncInputsFromState();
-    refresh();
+    refresh(startupMessage || undefined);
   } catch (err) {
     if (statusEl) statusEl.textContent = `Error: ${err.message}`;
   }
