@@ -350,7 +350,7 @@ export function computeCharacter(charState, data) {
       }
     }
 
-    const attackLines = Array.isArray(def.attacks)
+    let attackLines = Array.isArray(def.attacks)
       ? def.attacks.map((atk) => {
           const base = atk.mode === "swing" ? basicDamage.swing : basicDamage.thrust;
           return {
@@ -366,6 +366,11 @@ export function computeCharacter(charState, data) {
             damage: computeDamageString(basicDamage.thrust, def.damageMod)
           }]
         : [{ mode: "firearm", type: def.type, damage: def.damage }];
+
+    if (wEntry.attackMode && Array.isArray(def.attacks)) {
+      const filtered = attackLines.filter((a) => a.mode === wEntry.attackMode);
+      if (filtered.length) attackLines = filtered;
+    }
 
     return {
       ...wEntry,
@@ -751,8 +756,12 @@ function renderSheet(state, computed, data) {
       spellsUl.appendChild(li);
     }
   }
+  const hasSpells = (computed.computedSpells || []).length > 0;
+  const showSpells = Boolean(state.meta?.includeMagic) || hasSpells;
   const spellsSection = document.getElementById("section-spells");
-  if (spellsSection) spellsSection.hidden = (computed.computedSpells || []).length === 0;
+  if (spellsSection) spellsSection.hidden = !showSpells;
+  const spellsTabBtn = document.querySelector('.tab-btn[data-tab="spells"]');
+  if (spellsTabBtn) spellsTabBtn.hidden = !showSpells;
 
   setText("total-advantages", computed.summary.advantages);
   setText("total-disadvantages", computed.summary.disadvantages);
@@ -1116,6 +1125,8 @@ async function boot() {
       document.getElementById("edit-tl").value = state.meta.tl ?? 3;
       document.getElementById("edit-budget").value = state.meta.pointBudget ?? 100;
       document.getElementById("edit-era").value = state.meta.era || "fantasy_medieval";
+      const incMagic = document.getElementById("edit-include-magic");
+      if (incMagic) incMagic.checked = Boolean(state.meta.includeMagic);
       document.getElementById("edit-appearance").value = state.meta.appearanceText || "";
       document.getElementById("edit-story").value = state.meta.story || "";
 
@@ -1209,51 +1220,254 @@ async function boot() {
         });
       };
 
-      bindList(
-        "editor-list-adv",
-        state.advantages,
-        (i) => `${index.byId.advantage.get(i.id)?.name || i.id} (${resolveTraitCost(i, index.byId.advantage)} pts)`,
-        (idx) => state.advantages.splice(idx, 1)
-      );
-      bindList(
-        "editor-list-dis",
-        state.disadvantages,
-        (i) => `${index.byId.disadvantage.get(i.id)?.name || i.id} (${resolveTraitCost(i, index.byId.disadvantage)} pts)`,
-        (idx) => state.disadvantages.splice(idx, 1)
-      );
+      const bindTraitList = (elId, items, catalogMap, kind) => {
+        const ul = document.getElementById(elId);
+        if (!ul) return;
+        ul.innerHTML = "";
+        const rows = (items || [])
+          .map((item, idx) => ({ item, idx, name: catalogMap.get(item.id)?.name || item.id }))
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+        for (const { item, idx, name } of rows) {
+          const def = catalogMap.get(item.id);
+          const li = document.createElement("li");
+          const left = document.createElement("div");
+          left.style.display = "flex";
+          left.style.flexWrap = "wrap";
+          left.style.gap = "0.35rem";
+          left.style.alignItems = "center";
+          const label = document.createElement("span");
+          label.textContent = name;
+          label.style.minWidth = "10rem";
+          left.appendChild(label);
+
+          const isLeveled = def && (def.costType === "per_level" || def.costType === "tiered");
+          if (isLeveled) {
+            const lvl = document.createElement("input");
+            lvl.type = "number"; lvl.min = "1"; lvl.step = "1"; lvl.value = String(item.level ?? 1);
+            lvl.className = "tiny-num"; lvl.title = "Level";
+            lvl.addEventListener("change", () => { item.level = Math.max(1, Number(lvl.value) || 1); refresh(); });
+            left.appendChild(lvl);
+          }
+
+          const isVariable = def && !["fixed", "per_level", "tiered"].includes(def.costType || "fixed");
+          if (isVariable) {
+            const cost = document.createElement("input");
+            cost.type = "number"; cost.step = "1"; cost.className = "tiny-num";
+            cost.title = "Cost override (positive; normalized by type)";
+            cost.placeholder = "pts";
+            cost.value = item.costOverride != null ? String(Math.abs(item.costOverride)) : "";
+            cost.addEventListener("change", () => {
+              if (cost.value === "") { delete item.costOverride; refresh(); return; }
+              const raw = Number(cost.value);
+              if (Number.isFinite(raw)) item.costOverride = kind === "disadvantage" ? -Math.abs(raw) : Math.abs(raw);
+              refresh();
+            });
+            left.appendChild(cost);
+          }
+
+          const note = document.createElement("input");
+          note.type = "text"; note.placeholder = "notes"; note.value = item.notes || "";
+          note.style.width = "9rem"; note.style.font = "inherit"; note.style.fontSize = "0.8rem"; note.style.padding = "0.2rem 0.35rem";
+          note.addEventListener("change", () => { item.notes = note.value; refresh(); });
+          left.appendChild(note);
+
+          const total = document.createElement("span");
+          total.className = "muted tabular";
+          total.style.fontSize = "0.8rem";
+          total.textContent = `(${resolveTraitCost(item, catalogMap)} pts)`;
+          left.appendChild(total);
+
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.textContent = "Remove";
+          btn.addEventListener("click", () => { items.splice(idx, 1); refresh(); });
+          li.append(left, btn);
+          ul.appendChild(li);
+        }
+      };
+      bindTraitList("editor-list-adv", state.advantages, index.byId.advantage, "advantage");
+      bindTraitList("editor-list-dis", state.disadvantages, index.byId.disadvantage, "disadvantage");
       bindList(
         "editor-list-quirks",
         state.quirks,
         (q) => q.text,
         (idx) => state.quirks.splice(idx, 1)
       );
-      bindList(
-        "editor-list-skills",
-        state.skills,
-        (s) => `${index.byId.skill.get(s.id)?.name || s.id} (${s.points} pts)`,
-        (idx) => state.skills.splice(idx, 1)
-      );
-      bindList(
-        "editor-list-spells",
-        state.spells || [],
-        (s) => {
-          const def = index.byId.spell.get(s.id);
-          const spellCtx = getSpellContext(state, data);
-          const prereq = def
-            ? evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels })
-            : { met: true, missing: [] };
-          const note = prereq.met ? "" : ` [missing: ${prereq.missing.join(", ")}]`;
-          return `${def?.name || s.id} (${s.points} pts)${note}`;
-        },
-        (idx) => state.spells.splice(idx, 1)
-      );
-      bindEditableList(
-        "editor-list-weapons",
-        state.equipment.weapons,
-        (w) => `${w.name || w.id} [${w.category}]`,
-        (idx, val) => { state.equipment.weapons[idx].notes = val; },
-        (idx) => state.equipment.weapons.splice(idx, 1)
-      );
+      {
+        const ul = document.getElementById("editor-list-skills");
+        if (ul) {
+          ul.innerHTML = "";
+          const rows = (state.skills || [])
+            .map((item, idx) => ({ item, idx, name: index.byId.skill.get(item.id)?.name || item.id }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+          for (const { item, idx, name } of rows) {
+            const def = index.byId.skill.get(item.id);
+            const li = document.createElement("li");
+            const left = document.createElement("div");
+            left.style.display = "flex";
+            left.style.flexWrap = "wrap";
+            left.style.gap = "0.35rem";
+            left.style.alignItems = "center";
+
+            const label = document.createElement("span");
+            label.textContent = name;
+            label.style.minWidth = "10rem";
+            left.appendChild(label);
+
+            const pts = document.createElement("input");
+            pts.type = "number";
+            pts.min = "0";
+            pts.step = def?.type === "mental" ? "1" : "0.5";
+            pts.value = String(item.points ?? 1);
+            pts.className = "tiny-num";
+            pts.title = "Points";
+            pts.addEventListener("change", () => {
+              item.points = Math.max(0, Number(pts.value) || 0);
+              refresh();
+            });
+            left.appendChild(pts);
+
+            const spec = document.createElement("input");
+            spec.type = "text";
+            spec.placeholder = "spec";
+            spec.value = item.spec || "";
+            spec.style.width = "7rem";
+            spec.style.font = "inherit";
+            spec.style.fontSize = "0.8rem";
+            spec.style.padding = "0.2rem 0.35rem";
+            spec.addEventListener("change", () => {
+              item.spec = spec.value.trim();
+              refresh();
+            });
+            left.appendChild(spec);
+
+            if (def?.tl) {
+              const tl = document.createElement("input");
+              tl.type = "number";
+              tl.min = "0";
+              tl.step = "1";
+              tl.value = String(item.tl ?? state.meta.tl ?? "");
+              tl.className = "tiny-num";
+              tl.title = "TL";
+              tl.addEventListener("change", () => {
+                item.tl = Math.max(0, Number(tl.value) || 0);
+                refresh();
+              });
+              left.appendChild(tl);
+            }
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "Remove";
+            btn.addEventListener("click", () => {
+              state.skills.splice(idx, 1);
+              refresh();
+            });
+
+            li.append(left, btn);
+            ul.appendChild(li);
+          }
+        }
+      }
+      {
+        const ul = document.getElementById("editor-list-spells");
+        if (ul) {
+          ul.innerHTML = "";
+          const rows = (state.spells || [])
+            .map((item, idx) => ({ item, idx, name: index.byId.spell.get(item.id)?.name || item.id }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+          for (const { item, idx, name } of rows) {
+            const def = index.byId.spell.get(item.id);
+            const li = document.createElement("li");
+            const left = document.createElement("div");
+            left.style.display = "flex";
+            left.style.flexWrap = "wrap";
+            left.style.gap = "0.35rem";
+            left.style.alignItems = "center";
+            const label = document.createElement("span");
+            label.textContent = name;
+            label.style.minWidth = "10rem";
+            left.appendChild(label);
+
+            const pts = document.createElement("input");
+            pts.type = "number"; pts.min = "1"; pts.step = "1"; pts.value = String(item.points ?? 1);
+            pts.className = "tiny-num"; pts.title = "Points";
+            pts.addEventListener("change", () => { item.points = Math.max(1, Number(pts.value) || 1); refresh(); });
+            left.appendChild(pts);
+
+            const spellCtx = getSpellContext(state, data);
+            const prereq = def ? evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels }) : { met: true, missing: [] };
+            const meta = document.createElement("span");
+            meta.className = "muted";
+            meta.style.fontSize = "0.78rem";
+            meta.textContent = prereq.met ? "" : `Missing: ${prereq.missing.join(", ")}`;
+            left.appendChild(meta);
+
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.textContent = "Remove";
+            btn.addEventListener("click", () => { state.spells.splice(idx, 1); refresh(); });
+            li.append(left, btn);
+            ul.appendChild(li);
+          }
+        }
+      }
+      {
+        const ul = document.getElementById("editor-list-weapons");
+        if (ul) {
+          ul.innerHTML = "";
+          const rows = (state.equipment.weapons || [])
+            .map((item, idx) => ({ item, idx, name: item.name || item.id || "" }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+          for (const { item, idx, name } of rows) {
+            const def = (data.equipment?.[item.category] || []).find((w) => w.id === item.id);
+            const li = document.createElement("li");
+            const left = document.createElement("div");
+            left.style.display = "flex";
+            left.style.flexWrap = "wrap";
+            left.style.gap = "0.35rem";
+            left.style.alignItems = "center";
+
+            const label = document.createElement("span");
+            label.textContent = `${name} [${item.category}]`;
+            label.style.minWidth = "10rem";
+            left.appendChild(label);
+
+            const qty = document.createElement("input");
+            qty.type = "number"; qty.min = "1"; qty.step = "1"; qty.value = String(item.qty ?? 1);
+            qty.className = "tiny-num"; qty.title = "Qty";
+            qty.addEventListener("change", () => { item.qty = Math.max(1, Number(qty.value) || 1); refresh(); });
+            left.appendChild(qty);
+
+            if (def && Array.isArray(def.attacks) && def.attacks.length > 1) {
+              const mode = document.createElement("select");
+              mode.title = "Attack mode";
+              const any = document.createElement("option");
+              any.value = ""; any.textContent = "All modes";
+              mode.appendChild(any);
+              for (const atk of def.attacks) {
+                const o = document.createElement("option");
+                o.value = atk.mode;
+                o.textContent = atk.mode;
+                mode.appendChild(o);
+              }
+              mode.value = item.attackMode || "";
+              mode.addEventListener("change", () => { item.attackMode = mode.value || undefined; refresh(); });
+              left.appendChild(mode);
+            }
+
+            const note = document.createElement("input");
+            note.type = "text"; note.placeholder = "notes"; note.value = item.notes || "";
+            note.style.width = "10rem"; note.style.font = "inherit"; note.style.fontSize = "0.8rem"; note.style.padding = "0.2rem 0.35rem";
+            note.addEventListener("change", () => { item.notes = note.value; refresh(); });
+            left.appendChild(note);
+
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.textContent = "Remove";
+            btn.addEventListener("click", () => { state.equipment.weapons.splice(idx, 1); refresh(); });
+            li.append(left, btn);
+            ul.appendChild(li);
+          }
+        }
+      }
       bindEditableList(
         "editor-list-gear",
         state.equipment.gear,
@@ -1326,6 +1540,10 @@ async function boot() {
     bindMeta("edit-tl", "tl", true);
     bindMeta("edit-budget", "pointBudget", true);
     bindMeta("edit-era", "era");
+    document.getElementById("edit-include-magic")?.addEventListener("change", (e) => {
+      state.meta.includeMagic = Boolean(e.target.checked);
+      refresh();
+    });
     bindMeta("edit-appearance", "appearanceText");
     bindMeta("edit-story", "story");
 
@@ -1409,10 +1627,14 @@ async function boot() {
     document.getElementById("btn-add-skill")?.addEventListener("click", () => {
       const id = document.getElementById("pick-skill").value;
       const points = Math.max(0.5, Number(document.getElementById("pick-skill-pts").value) || 1);
-      if (id) {
-        state.skills.push({ id, points });
-        refresh();
+      if (!id) return;
+      const exists = (state.skills || []).some((s) => s.id === id && !s.spec);
+      if (exists) {
+        if (statusEl) statusEl.textContent = "That skill is already added (edit its points/spec, or add a specialized copy by editing spec).";
+        return;
       }
+      state.skills.push({ id, points });
+      refresh();
     });
 
     const syncSpellHint = () => {
@@ -1425,9 +1647,16 @@ async function boot() {
       const prereqText = (def.prerequisites && def.prerequisites.length)
         ? `Prereqs: ${def.prerequisites.join(", ")}`
         : "No prerequisites";
+      const metaBits = [
+        def.class ? `Class: ${def.class}` : null,
+        def.cost ? `Cost: ${def.cost}` : null,
+        def.maintainCost ? `Maintain: ${def.maintainCost}` : null,
+        def.timeToCastSec ? `Cast: ${def.timeToCastSec}s` : null,
+        def.duration ? `Duration: ${def.duration}` : null
+      ].filter(Boolean).join(" | ");
       hint.textContent = prereq.met
-        ? `${prereqText}.`
-        : `${prereqText}. Missing: ${prereq.missing.join(", ")}.`;
+        ? `${prereqText}. ${metaBits}`.trim()
+        : `${prereqText}. Missing: ${prereq.missing.join(", ")}. ${metaBits}`.trim();
     };
     document.getElementById("pick-spell")?.addEventListener("change", syncSpellHint);
     syncSpellHint();
@@ -1437,6 +1666,10 @@ async function boot() {
       const points = Math.max(1, Number(document.getElementById("pick-spell-pts").value) || 1);
       const def = index.byId.spell.get(id);
       if (!id || !def) return;
+      if ((state.spells || []).some((s) => s.id === id)) {
+        if (statusEl) statusEl.textContent = `${def.name} is already on the sheet (edit points there).`;
+        return;
+      }
       const spellCtx = getSpellContext(state, data);
       const prereq = evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels });
       if (!prereq.met) {

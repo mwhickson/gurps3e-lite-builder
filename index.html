@@ -265,6 +265,9 @@
               <option value="scifi">Sci-Fi</option>
             </select>
           </label>
+          <label class="field field-inline">
+            <span><input type="checkbox" id="edit-include-magic" /> Include Magic / Spells</span>
+          </label>
           <label class="field">Appearance <textarea id="edit-appearance" rows="3"></textarea></label>
           <label class="field">Story <textarea id="edit-story" rows="4"></textarea></label>
         </div>
@@ -318,6 +321,7 @@
             <input type="number" id="pick-skill-pts" min="0.5" step="0.5" value="1" class="tiny-num" />
             <button type="button" id="btn-add-skill">Add</button>
           </div>
+          <p class="muted note-line">Edit points/spec/TL inline. Physical skills allow 0.5-point half increments.</p>
           <ul id="editor-list-skills" class="editor-list"></ul>
         </div>
 
