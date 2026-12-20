@@ -228,6 +228,16 @@
           <label class="field">Name <input type="text" id="edit-name" /></label>
           <label class="field">Player <input type="text" id="edit-player" /></label>
           <div class="field-row">
+            <label class="field">
+              Portrait
+              <input type="file" id="edit-portrait" accept="image/*" />
+            </label>
+            <div class="field">
+              <span>&nbsp;</span>
+              <button type="button" id="btn-clear-portrait">Remove Portrait</button>
+            </div>
+          </div>          
+          <div class="field-row">
             <label class="field">Age <input type="number" id="edit-age" min="1" max="500" /></label>
             <label class="field">TL <input type="number" id="edit-tl" min="0" max="12" /></label>
             <label class="field">Budget <input type="number" id="edit-budget" step="5" /></label>

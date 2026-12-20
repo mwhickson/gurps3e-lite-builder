@@ -531,6 +531,22 @@ function renderSheet(state, computed, data) {
   setText("char-age", `Age ${state.meta?.age ?? 25}`);
   setText("char-appearance", state.meta?.appearanceText || "");
 
+  const portraitBox = document.getElementById("portrait-box");
+  if (portraitBox) {
+    portraitBox.innerHTML = "";
+    if (state.meta?.portraitDataUrl) {
+      const img = document.createElement("img");
+      img.src = state.meta.portraitDataUrl;
+      img.alt = `${state.meta?.name || "Character"} portrait`;
+      portraitBox.appendChild(img);
+    } else {
+      const span = document.createElement("span");
+      span.className = "portrait-placeholder";
+      span.textContent = "Portrait";
+      portraitBox.appendChild(span);
+    }
+  }
+
   const attrs = state.attributes;
   setText("stat-st", attrs.ST);
   setText("stat-dx", attrs.DX);
@@ -687,6 +703,36 @@ function fillSelect(selectEl, items, includeNone = false) {
   }
 }
 
+function resizePortraitFile(file, maxSize = 240, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(reader.error || new Error("Failed to read portrait."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Unsupported image format."));
+      img.onload = () => {
+        const size = Math.min(img.width, img.height);
+        const sx = Math.floor((img.width - size) / 2);
+        const sy = Math.floor((img.height - size) / 2);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = maxSize;
+        canvas.height = maxSize;
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas 2D context unavailable."));
+          return;
+        }
+        ctx.drawImage(img, sx, sy, size, size, 0, 0, maxSize, maxSize);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 async function boot() {
   const statusEl = document.getElementById("status");
   const summaryEl = document.getElementById("summary");
@@ -753,6 +799,24 @@ async function boot() {
     });
     document.getElementById("btn-close-editor")?.addEventListener("click", () => {
       setEditMode(false);
+    });
+
+    document.getElementById("edit-portrait")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        state.meta.portraitDataUrl = await resizePortraitFile(file, 240, 0.82);
+        refresh();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `Portrait error: ${err.message}`;
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("btn-clear-portrait")?.addEventListener("click", () => {
+      state.meta.portraitDataUrl = "";
+      refresh();
     });
 
     const weaponCatSel = document.getElementById("pick-weapon-cat");
