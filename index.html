@@ -196,6 +196,112 @@
         </footer>
       </main>
 
+      <aside id="editor-drawer" class="editor-drawer no-print" hidden>
+        <div class="editor-head">
+          <h2>Edit Character</h2>
+          <button type="button" id="btn-close-editor">Done</button>
+        </div>
+
+        <nav class="editor-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="identity">Identity</button>
+          <button type="button" class="tab-btn" data-tab="attributes">Attributes</button>
+          <button type="button" class="tab-btn" data-tab="traits">Traits</button>
+          <button type="button" class="tab-btn" data-tab="skills">Skills</button>
+          <button type="button" class="tab-btn" data-tab="equipment">Equipment</button>
+        </nav>
+
+        <div id="tab-identity" class="tab-panel">
+          <label class="field">Name <input type="text" id="edit-name" /></label>
+          <label class="field">Player <input type="text" id="edit-player" /></label>
+          <div class="field-row">
+            <label class="field">Age <input type="number" id="edit-age" min="1" max="500" /></label>
+            <label class="field">TL <input type="number" id="edit-tl" min="0" max="12" /></label>
+            <label class="field">Budget <input type="number" id="edit-budget" step="5" /></label>
+          </div>
+          <label class="field">Era
+            <select id="edit-era">
+              <option value="fantasy_medieval">Fantasy / Medieval</option>
+              <option value="modern">Modern</option>
+              <option value="scifi">Sci-Fi</option>
+            </select>
+          </label>
+          <label class="field">Appearance <textarea id="edit-appearance" rows="3"></textarea></label>
+          <label class="field">Story <textarea id="edit-story" rows="4"></textarea></label>
+        </div>
+
+        <div id="tab-attributes" class="tab-panel" hidden>
+          <div class="attr-editor-grid">
+            <label class="field">ST <input type="number" id="edit-st" min="1" max="50" /></label>
+            <label class="field">DX <input type="number" id="edit-dx" min="1" max="50" /></label>
+            <label class="field">IQ <input type="number" id="edit-iq" min="1" max="50" /></label>
+            <label class="field">HT <input type="number" id="edit-ht" min="1" max="50" /></label>
+          </div>
+          <p class="muted note-line">
+            Disadvantage cap pool includes attributes at or below the threshold defined in attributes.json[cite: 1].
+          </p>
+        </div>
+
+        <div id="tab-traits" class="tab-panel" hidden>
+          <h3>Advantages</h3>
+          <div class="picker-row">
+            <select id="pick-adv"></select>
+            <input type="number" id="pick-adv-level" min="1" max="10" value="1" class="tiny-num" />
+            <button type="button" id="btn-add-adv">Add</button>
+          </div>
+          <ul id="editor-list-adv" class="editor-list"></ul>
+
+          <h3>Disadvantages</h3>
+          <div class="picker-row">
+            <select id="pick-dis"></select>
+            <input type="number" id="pick-dis-level" min="1" max="10" value="1" class="tiny-num" />
+            <button type="button" id="btn-add-dis">Add</button>
+          </div>
+          <ul id="editor-list-dis" class="editor-list"></ul>
+
+          <h3>Quirks</h3>
+          <div class="picker-row">
+            <input type="text" id="input-quirk" placeholder="Short quirk note..." />
+            <button type="button" id="btn-add-quirk">Add</button>
+          </div>
+          <ul id="editor-list-quirks" class="editor-list"></ul>
+        </div>
+
+        <div id="tab-skills" class="tab-panel" hidden>
+          <div class="picker-row">
+            <select id="pick-skill"></select>
+            <input type="number" id="pick-skill-pts" min="0.5" step="0.5" value="1" class="tiny-num" />
+            <button type="button" id="btn-add-skill">Add</button>
+          </div>
+          <ul id="editor-list-skills" class="editor-list"></ul>
+        </div>
+
+        <div id="tab-equipment" class="tab-panel" hidden>
+          <label class="field">Armor <select id="pick-armor"></select></label>
+          <label class="field">Shield <select id="pick-shield"></select></label>
+
+          <h3>Weapons</h3>
+          <div class="picker-row">
+            <select id="pick-weapon-cat">
+              <option value="melee">Melee</option>
+              <option value="ranged">Ranged</option>
+              <option value="firearms">Firearms</option>
+            </select>
+            <select id="pick-weapon"></select>
+            <button type="button" id="btn-add-weapon">Add</button>
+          </div>
+          <ul id="editor-list-weapons" class="editor-list"></ul>
+
+          <h3>Other Gear</h3>
+          <div class="picker-row">
+            <input type="text" id="gear-name" placeholder="Item name" />
+            <input type="number" id="gear-cost" placeholder="$" step="any" class="tiny-num" />
+            <input type="number" id="gear-wt" placeholder="lb" step="any" class="tiny-num" />
+            <button type="button" id="btn-add-gear">Add</button>
+          </div>
+          <ul id="editor-list-gear" class="editor-list"></ul>
+        </div>
+      </aside>      
+
       <!-- Collapsible Debug / Stub Output -->
       <details class="debug-panel no-print">
         <summary>Engine Debug JSON</summary>

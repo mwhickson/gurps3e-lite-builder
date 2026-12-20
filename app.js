@@ -493,31 +493,311 @@ export function importCharacterJSON(jsonText) {
   };
 }
 
+function setText(id, text) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = text;
+}
+
+function renderTraitList(listId, entries, catalogMap, resolveFn, state, key) {
+  const ul = document.getElementById(listId);
+  if (!ul) return;
+  ul.innerHTML = "";
+  for (const entry of entries) {
+    const def = catalogMap.get(entry.id);
+    const levelTag = entry.level ? ` (${entry.level})` : "";
+    const cost = resolveFn(entry, catalogMap);
+    const li = document.createElement("li");
+    const nameSpan = document.createElement("span");
+    nameSpan.textContent = `${def?.name || entry.id}${levelTag}`;
+    const costSpan = document.createElement("span");
+    costSpan.className = "trait-cost tabular";
+    costSpan.textContent = `${cost > 0 ? "+" : ""}${cost}`;
+    li.append(nameSpan, costSpan);
+    ul.appendChild(li);
+  }
+  void state;
+  void key;
+}
+
+function renderSheet(state, computed, data) {
+  const advMap = new Map((data.advantages?.items || []).map((i) => [i.id, i]));
+  const disMap = new Map((data.disadvantages?.items || []).map((i) => [i.id, i]));
+
+  setText("char-name", state.meta?.name || "Unnamed Character");
+  setText("char-player", state.meta?.player ? `Player: ${state.meta.player}` : "");
+  setText("char-tl", `TL ${state.meta?.tl ?? 3}`);
+  setText("char-age", `Age ${state.meta?.age ?? 25}`);
+  setText("char-appearance", state.meta?.appearanceText || "");
+
+  const attrs = state.attributes;
+  setText("stat-st", attrs.ST);
+  setText("stat-dx", attrs.DX);
+  setText("stat-iq", attrs.IQ);
+  setText("stat-ht", attrs.HT);
+  setText("cost-st", computed.attrPoints.ST);
+  setText("cost-dx", computed.attrPoints.DX);
+  setText("cost-iq", computed.attrPoints.IQ);
+  setText("cost-ht", computed.attrPoints.HT);
+
+  setText("stat-fp", attrs.HT);
+  setText("stat-hp", attrs.HT);
+  setText("stat-speed", computed.basicSpeed);
+
+  const enc = computed.encumbrance;
+  const move = Math.max(
+    1,
+    Math.floor(computed.basicSpeed + (computed.computedSkills.find((s) => s.id === "running")?.level ? computed.computedSkills.find((s) => s.id === "running").level / 8 : 0) - enc.movePenalty)
+  );
+  setText("stat-move", move);
+  setText("stat-dr", computed.defenses.damageResistanceTotal);
+  setText("stat-pd", computed.defenses.passiveDefenseTotal);
+  setText("stat-dodge", computed.defenses.dodge);
+
+  const bestParry = computed.weapons
+    .map((w) => w.parry)
+    .filter((p) => typeof p === "number")
+    .sort((a, b) => b - a)[0];
+  setText("stat-parry", bestParry ?? "-");
+  setText("stat-block", computed.defenses.block ?? "-");
+  setText("stat-points", `${computed.summary.totalPoints} / ${computed.summary.budget}`);
+
+  setText("dmg-thr", computed.basicDamage.thrust);
+  setText("dmg-sw", computed.basicDamage.swing);
+  setText("enc-summary", `${enc.name} (${enc.level}) - ${enc.totalWeight} / ${enc.maxCarry} lb`);
+
+  renderTraitList("list-advantages", state.advantages || [], advMap, resolveTraitCost);
+  renderTraitList("list-disadvantages", state.disadvantages || [], disMap, resolveTraitCost);
+
+  const quirksUl = document.getElementById("list-quirks");
+  if (quirksUl) {
+    quirksUl.innerHTML = "";
+    for (const q of state.quirks || []) {
+      const li = document.createElement("li");
+      const t = document.createElement("span");
+      t.textContent = q.text || q.id || "Quirk";
+      const c = document.createElement("span");
+      c.className = "trait-cost tabular";
+      c.textContent = String(q.cost ?? -1);
+      li.append(t, c);
+      quirksUl.appendChild(li);
+    }
+  }
+
+  const skillsUl = document.getElementById("list-skills");
+  if (skillsUl) {
+    skillsUl.innerHTML = "";
+    for (const s of computed.computedSkills || []) {
+      const li = document.createElement("li");
+      const label = s.level != null ? `${s.name}-${s.level}` : s.name;
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = label;
+      const ptsSpan = document.createElement("span");
+      ptsSpan.className = "trait-cost tabular";
+      ptsSpan.textContent = `${s.points} pts`;
+      li.append(nameSpan, ptsSpan);
+      skillsUl.appendChild(li);
+    }
+  }
+
+  setText("total-advantages", computed.summary.advantages);
+  setText("total-disadvantages", computed.summary.disadvantages);
+  setText("total-quirks", computed.summary.quirks);
+  setText("total-skills", computed.summary.skills);
+  setText("total-wealth", `$${computed.economy.remainingWealth} left`);
+
+  const flags = computed.defenses.armorFlags;
+  const flagNotes = [];
+  if (flags?.impalingNote) flagNotes.push(flags.impalingNote);
+  if (flags?.combatPenalty) flagNotes.push(`Combat skills ${flags.combatPenalty}`);
+  if (flags?.perceptionPenalty) flagNotes.push(`Vision/hearing ${flags.perceptionPenalty}`);
+  setText("armor-notes", flagNotes.join(" | "));
+
+  const possUl = document.getElementById("list-possessions");
+  if (possUl) {
+    possUl.innerHTML = "";
+    const armor = (data.equipment?.armor || []).find((a) => a.id === state.equipment?.armorId);
+    const shield = (data.equipment?.shields || []).find((s) => s.id === state.equipment?.shieldId);
+    if (armor) {
+      const li = document.createElement("li");
+      li.textContent = `Armor: ${armor.name} (PD ${armor.pd ?? 0}; DR ${armor.dr ?? 0})`;
+      possUl.appendChild(li);
+    }
+    if (shield) {
+      const li = document.createElement("li");
+      li.textContent = `Shield: ${shield.name} (PD ${shield.pd ?? 0})`;
+      possUl.appendChild(li);
+    }
+    for (const w of computed.weapons || []) {
+      const li = document.createElement("li");
+      const dmg = (w.attackLines || []).map((a) => `${a.mode}: ${a.damage} ${a.type}`).join(", ");
+      const mods = [
+        w.parry != null ? `Parry ${w.parry}` : null,
+        w.hitPenalty ? `Hit ${w.hitPenalty}` : null,
+        ...(w.combatNotes || [])
+      ].filter(Boolean);
+      li.textContent = `${w.name} x${w.qty} — ${dmg}${mods.length ? ` [${mods.join("; ")}]` : ""}`;
+      possUl.appendChild(li);
+    }
+    for (const g of state.equipment?.gear || []) {
+      const li = document.createElement("li");
+      li.textContent = `${g.name} x${g.qty ?? 1} ($${g.cost ?? 0}, ${g.weight ?? 0} lb)`;
+      possUl.appendChild(li);
+    }
+  }
+
+  const storySec = document.getElementById("section-story");
+  const hasStory = Boolean(state.meta?.story?.trim());
+  if (storySec) storySec.hidden = !hasStory;
+  setText("char-story", state.meta?.story || "");
+
+  const warnEl = document.getElementById("warnings");
+  if (warnEl) {
+    warnEl.hidden = computed.warnings.length === 0;
+    warnEl.textContent = computed.warnings.join(" | ");
+  }
+}
+
+function fillSelect(selectEl, items, includeNone = false) {
+  if (!selectEl) return;
+  selectEl.innerHTML = "";
+  if (includeNone) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "None";
+    selectEl.appendChild(opt);
+  }
+  for (const item of items) {
+    const opt = document.createElement("option");
+    opt.value = item.id;
+    opt.textContent = item.name || item.id;
+    selectEl.appendChild(opt);
+  }
+}
+
 async function boot() {
   const statusEl = document.getElementById("status");
   const summaryEl = document.getElementById("summary");
 
   try {
     const data = await loadDataPack("./data");
+    const index = createCatalogIndex(data);
     let state = loadCharacter();
+
+    const drawer = document.getElementById("editor-drawer");
+    fillSelect(document.getElementById("pick-adv"), data.advantages?.items || []);
+    fillSelect(document.getElementById("pick-dis"), data.disadvantages?.items || []);
+    fillSelect(document.getElementById("pick-skill"), data.skills?.items || []);
+    fillSelect(document.getElementById("pick-armor"), data.equipment?.armor || [], true);
+    fillSelect(document.getElementById("pick-shield"), data.equipment?.shields || [], true);
+
+    const weaponCatSel = document.getElementById("pick-weapon-cat");
+    const weaponSel = document.getElementById("pick-weapon");
+    const syncWeaponPicker = () => {
+      const cat = weaponCatSel?.value || "melee";
+      fillSelect(weaponSel, data.equipment?.[cat] || []);
+    };
+    syncWeaponPicker();
+    weaponCatSel?.addEventListener("change", syncWeaponPicker);
+
+    const syncInputsFromState = () => {
+      document.getElementById("edit-name").value = state.meta.name || "";
+      document.getElementById("edit-player").value = state.meta.player || "";
+      document.getElementById("edit-age").value = state.meta.age ?? 25;
+      document.getElementById("edit-tl").value = state.meta.tl ?? 3;
+      document.getElementById("edit-budget").value = state.meta.pointBudget ?? 100;
+      document.getElementById("edit-era").value = state.meta.era || "fantasy_medieval";
+      document.getElementById("edit-appearance").value = state.meta.appearanceText || "";
+      document.getElementById("edit-story").value = state.meta.story || "";
+
+      document.getElementById("edit-st").value = state.attributes.ST;
+      document.getElementById("edit-dx").value = state.attributes.DX;
+      document.getElementById("edit-iq").value = state.attributes.IQ;
+      document.getElementById("edit-ht").value = state.attributes.HT;
+
+      document.getElementById("pick-armor").value = state.equipment.armorId || "";
+      document.getElementById("pick-shield").value = state.equipment.shieldId || "";
+    };
+
+    const renderEditorLists = () => {
+      const bindList = (elId, items, labelFn, onRemove) => {
+        const ul = document.getElementById(elId);
+        if (!ul) return;
+        ul.innerHTML = "";
+        items.forEach((item, idx) => {
+          const li = document.createElement("li");
+          const span = document.createElement("span");
+          span.textContent = labelFn(item);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "Remove";
+          btn.addEventListener("click", () => {
+            onRemove(idx);
+            refresh();
+          });
+          li.append(span, btn);
+          ul.appendChild(li);
+        });
+      };
+
+      bindList(
+        "editor-list-adv",
+        state.advantages,
+        (i) => `${index.byId.advantage.get(i.id)?.name || i.id} (lvl ${i.level ?? 1})`,
+        (idx) => state.advantages.splice(idx, 1)
+      );
+      bindList(
+        "editor-list-dis",
+        state.disadvantages,
+        (i) => `${index.byId.disadvantage.get(i.id)?.name || i.id} (lvl ${i.level ?? 1})`,
+        (idx) => state.disadvantages.splice(idx, 1)
+      );
+      bindList(
+        "editor-list-quirks",
+        state.quirks,
+        (q) => q.text,
+        (idx) => state.quirks.splice(idx, 1)
+      );
+      bindList(
+        "editor-list-skills",
+        state.skills,
+        (s) => `${index.byId.skill.get(s.id)?.name || s.id} (${s.points} pts)`,
+        (idx) => state.skills.splice(idx, 1)
+      );
+      bindList(
+        "editor-list-weapons",
+        state.equipment.weapons,
+        (w) => `${w.name || w.id} [${w.category}] x${w.qty ?? 1}`,
+        (idx) => state.equipment.weapons.splice(idx, 1)
+      );
+      bindList(
+        "editor-list-gear",
+        state.equipment.gear,
+        (g) => `${g.name} x${g.qty ?? 1}`,
+        (idx) => state.equipment.gear.splice(idx, 1)
+      );
+    };
 
     const refresh = () => {
       saveCharacter(state);
       const computed = computeCharacter(state, data);
       if (statusEl) {
         statusEl.textContent = data.isStripped
-          ? "Data pack is stripped; engine running with fallback defaults."
-          : "Data pack loaded. Engine active.";
+          ? "Stripped data pack; fallback rules active."
+          : "Data pack loaded.";
       }
+      renderSheet(state, computed, data);
+      renderEditorLists();
       if (summaryEl) {
         summaryEl.textContent = JSON.stringify(
           {
             summary: computed.summary,
-            basicDamage: computed.basicDamage,
-            basicSpeed: computed.basicSpeed,
-            encumbrance: computed.encumbrance,
             defenses: computed.defenses,
-            economy: computed.economy,
+            weapons: computed.weapons.map((w) => ({
+              name: w.name,
+              parry: w.parry,
+              hitPenalty: w.hitPenalty,
+              combatNotes: w.combatNotes
+            })),
             warnings: computed.warnings
           },
           null,
@@ -527,38 +807,178 @@ async function boot() {
       return computed;
     };
 
+    // Drawer & tab controls
+    document.getElementById("btn-edit-mode")?.addEventListener("click", () => {
+      syncInputsFromState();
+      drawer.hidden = !drawer.hidden;
+    });
+    document.getElementById("btn-close-editor")?.addEventListener("click", () => {
+      drawer.hidden = true;
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.hidden = panel.id !== `tab-${target}`;
+        });
+      });
+    });
+
+    // Meta & attribute bindings
+    const bindMeta = (id, field, num = false) => {
+      document.getElementById(id)?.addEventListener("input", (e) => {
+        state.meta[field] = num ? Number(e.target.value) || 0 : e.target.value;
+        refresh();
+      });
+    };
+    bindMeta("edit-name", "name");
+    bindMeta("edit-player", "player");
+    bindMeta("edit-age", "age", true);
+    bindMeta("edit-tl", "tl", true);
+    bindMeta("edit-budget", "pointBudget", true);
+    bindMeta("edit-era", "era");
+    bindMeta("edit-appearance", "appearanceText");
+    bindMeta("edit-story", "story");
+
+    for (const stat of ["ST", "DX", "IQ", "HT"]) {
+      document.getElementById(`edit-${stat.toLowerCase()}`)?.addEventListener("input", (e) => {
+        state.attributes[stat] = Math.max(1, Number(e.target.value) || 10);
+        refresh();
+      });
+    }
+
+    // Trait / skill / equipment adders
+    document.getElementById("btn-add-adv")?.addEventListener("click", () => {
+      const id = document.getElementById("pick-adv").value;
+      const level = Math.max(1, Number(document.getElementById("pick-adv-level").value) || 1);
+      if (id) {
+        state.advantages.push({ id, level });
+        refresh();
+      }
+    });
+    document.getElementById("btn-add-dis")?.addEventListener("click", () => {
+      const id = document.getElementById("pick-dis").value;
+      const level = Math.max(1, Number(document.getElementById("pick-dis-level").value) || 1);
+      if (id) {
+        state.disadvantages.push({ id, level });
+        refresh();
+      }
+    });
+    document.getElementById("btn-add-quirk")?.addEventListener("click", () => {
+      const input = document.getElementById("input-quirk");
+      const text = input.value.trim();
+      if (text) {
+        state.quirks.push({ text, cost: -1 });
+        input.value = "";
+        refresh();
+      }
+    });
+    document.getElementById("btn-add-skill")?.addEventListener("click", () => {
+      const id = document.getElementById("pick-skill").value;
+      const points = Math.max(0.5, Number(document.getElementById("pick-skill-pts").value) || 1);
+      if (id) {
+        state.skills.push({ id, points });
+        refresh();
+      }
+    });
+    document.getElementById("pick-armor")?.addEventListener("change", (e) => {
+      state.equipment.armorId = e.target.value || null;
+      refresh();
+    });
+    document.getElementById("pick-shield")?.addEventListener("change", (e) => {
+      state.equipment.shieldId = e.target.value || null;
+      refresh();
+    });
+    document.getElementById("btn-add-weapon")?.addEventListener("click", () => {
+      const category = weaponCatSel.value;
+      const id = weaponSel.value;
+      const def = (data.equipment?.[category] || []).find((w) => w.id === id);
+      if (id) {
+        state.equipment.weapons.push({ category, id, name: def?.name || id, qty: 1 });
+        refresh();
+      }
+    });
+    document.getElementById("btn-add-gear")?.addEventListener("click", () => {
+      const nameEl = document.getElementById("gear-name");
+      const costEl = document.getElementById("gear-cost");
+      const wtEl = document.getElementById("gear-wt");
+      const name = nameEl.value.trim();
+      if (name) {
+        state.equipment.gear.push({
+          name,
+          cost: Number(costEl.value) || 0,
+          weight: Number(wtEl.value) || 0,
+          qty: 1
+        });
+        nameEl.value = "";
+        costEl.value = "";
+        wtEl.value = "";
+        refresh();
+      }
+    });
+
+    // Toolbar I/O
+    document.getElementById("btn-export")?.addEventListener("click", () => {
+      const slug = (state.meta.name || "gurps3e-character")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-");
+      downloadCharacterJSON(exportCharacterJSON(state), `${slug}.json`);
+    });
+    document.getElementById("input-import")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await readUploadedFileText(file);
+      state = importCharacterJSON(text);
+      syncInputsFromState();
+      refresh();
+      e.target.value = "";
+    });
+    document.getElementById("btn-print")?.addEventListener("click", () => window.print());
+    document.getElementById("btn-reset")?.addEventListener("click", () => {
+      state = structuredClone(DEFAULT_CHARACTER);
+      syncInputsFromState();
+      refresh();
+    });
+
     window.gurpsApp = {
       data,
       getState: () => state,
       setState: (next) => {
         state = next;
+        syncInputsFromState();
         return refresh();
       },
       reset: () => {
         state = structuredClone(DEFAULT_CHARACTER);
+        syncInputsFromState();
         return refresh();
       },
       exportJSON: () => exportCharacterJSON(state),
       importJSON: (text) => {
         state = importCharacterJSON(text);
+        syncInputsFromState();
         return refresh();
       },
       compute: () => computeCharacter(state, data),
-      calcDutyCost: calcDutyCost,
-      calcFrequencyCost: calcFrequencyCost,
-      calcReputationCost: calcReputationCost,
-      checkTraitEligibility: checkTraitEligibility,
-      createCatalogIndex: createCatalogIndex,
-      evaluateSpellPrerequisites: evaluateSpellPrerequisites,
-      filterCatalog: filterCatalog,
-      getMageryLevel: getMageryLevel,
-      getSkillTlBonus: getSkillTlBonus,
-      evaluateWeaponModifiers: evaluateWeaponModifiers, 
-      evaluateArmorFlags: evaluateArmorFlags,
-      downloadCharacterJSON: downloadCharacterJSON, 
-      readUploadedFileText: readUploadedFileText,
+      calcDutyCost,
+      calcFrequencyCost,
+      calcReputationCost,
+      checkTraitEligibility,
+      createCatalogIndex,
+      evaluateSpellPrerequisites,
+      filterCatalog,
+      getMageryLevel,
+      getSkillTlBonus,
+      evaluateWeaponModifiers,
+      evaluateArmorFlags,
+      downloadCharacterJSON,
+      readUploadedFileText
     };
 
+    syncInputsFromState();
     refresh();
   } catch (err) {
     if (statusEl) statusEl.textContent = `Error: ${err.message}`;
