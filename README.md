@@ -33,9 +33,7 @@ gurps3e-lite-builder/
 This is a personal, non-commercial fan utility.
 
 - GURPS is a registered trademark of Steve Jackson Games Incorporated.
-
 - GURPS Lite rules and abridged text are copyright Steve Jackson Games Incorporated (with GURPS Lite abridged rules credited to Sean Punch).
-
+- Official reference (not included in this repo): [GURPS Lite (3e) PDF](https://www.sjgames.com/gurps/lite/3e/gurpslite.pdf).
 - This project is not affiliated with, sponsored by, or endorsed by Steve Jackson Games.
-
 - See LICENSE.md for additional project notes.

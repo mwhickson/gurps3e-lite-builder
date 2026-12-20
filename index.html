@@ -186,6 +186,15 @@
           <ul id="list-skills" class="multi-col cols-3 trait-list"></ul>
         </section>
 
+        <!-- Spells -->
+        <section class="sheet-section" id="section-spells">
+          <div class="section-head">
+            <h2>Spells</h2>
+            <span class="section-total tabular" id="total-spells">0</span>
+          </div>
+          <ul id="list-spells" class="multi-col cols-2 trait-list"></ul>
+        </section>
+
         <!-- Possessions & Weapons -->
         <section class="sheet-section">
           <div class="section-head">
@@ -206,7 +215,9 @@
 
         <footer id="attribution" class="attribution">
           Personal, non-commercial fan utility. GURPS is a registered trademark of
-          Steve Jackson Games Incorporated.
+          Steve Jackson Games Incorporated. Reference:
+          <a href="https://www.sjgames.com/gurps/lite/3e/gurpslite.pdf" target="_blank" rel="noopener noreferrer">GURPS Lite (3e) PDF</a>
+          (not included in this repo).
         </footer>
       </main>
 
@@ -221,6 +232,7 @@
           <button type="button" class="tab-btn" data-tab="attributes">Attributes</button>
           <button type="button" class="tab-btn" data-tab="traits">Traits</button>
           <button type="button" class="tab-btn" data-tab="skills">Skills</button>
+          <button type="button" class="tab-btn" data-tab="spells">Spells</button>
           <button type="button" class="tab-btn" data-tab="equipment">Equipment</button>
         </nav>
 
@@ -277,6 +289,7 @@
             <input type="number" id="pick-adv-cost" step="1" class="tiny-num" placeholder="Cost" title="Point cost override" hidden />
             <button type="button" id="btn-add-adv">Add</button>
           </div>
+          <div id="pick-adv-calc" class="picker-row calc-row" hidden></div>
           <p id="pick-adv-hint" class="muted note-line"></p>
           <ul id="editor-list-adv" class="editor-list"></ul>
 
@@ -287,6 +300,7 @@
             <input type="number" id="pick-dis-cost" step="1" class="tiny-num" placeholder="Cost" title="Point cost override" hidden />
             <button type="button" id="btn-add-dis">Add</button>
           </div>
+          <div id="pick-dis-calc" class="picker-row calc-row" hidden></div>
           <p id="pick-dis-hint" class="muted note-line"></p>
           <ul id="editor-list-dis" class="editor-list"></ul>
 
@@ -305,6 +319,17 @@
             <button type="button" id="btn-add-skill">Add</button>
           </div>
           <ul id="editor-list-skills" class="editor-list"></ul>
+        </div>
+
+        <div id="tab-spells" class="tab-panel" hidden>
+          <p class="muted note-line">Spells are Mental/Hard (IQ-based). Magery/prerequisites are checked when adding (per GURPS Lite).</p>
+          <div class="picker-row">
+            <select id="pick-spell"></select>
+            <input type="number" id="pick-spell-pts" min="1" step="1" value="1" class="tiny-num" title="Points" />
+            <button type="button" id="btn-add-spell">Add</button>
+          </div>
+          <p id="pick-spell-hint" class="muted note-line"></p>
+          <ul id="editor-list-spells" class="editor-list"></ul>
         </div>
 
         <div id="tab-equipment" class="tab-panel" hidden>

@@ -483,6 +483,18 @@ button.danger {
   border-radius: 4px;
 }
 
+.calc-row {
+  margin-top: -0.2rem;
+}
+
+.calc-row label {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 .tiny-num {
   width: 5.5rem;
   font: inherit;

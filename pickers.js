@@ -126,11 +126,12 @@ export function getMageryLevel(charState, catalogIndex) {
   return tier?.level ?? 1;
 }
 
-export function evaluateSpellPrerequisites(spellDef, charState, catalogIndex) {
+export function evaluateSpellPrerequisites(spellDef, charState, catalogIndex, options = {}) {
   const attrs = charState.attributes || {};
   const magery = getMageryLevel(charState, catalogIndex);
   const hasEmpathy = (charState.advantages || []).some((a) => a.id === "empathy");
   const knownSpells = new Map((charState.spells || []).map((s) => [s.id, s]));
+  const spellLevels = options.spellLevels || null; // Map/id->level for known spells
   const missing = [];
 
   for (const req of spellDef.prerequisites || []) {
@@ -142,7 +143,8 @@ export function evaluateSpellPrerequisites(spellDef, charState, catalogIndex) {
       missing.push("IQ 12+");
     } else if (!req.startsWith("magery") && !req.startsWith("iq-")) {
       const sp = knownSpells.get(req);
-      if (!sp || (sp.level ?? 0) < 12) {
+      const level = spellLevels?.get?.(req) ?? spellLevels?.[req] ?? sp?.level ?? 0;
+      if (!sp || level < 12) {
         const refName = catalogIndex?.byId.spell.get(req)?.name || req;
         missing.push(`${refName} at 12+`);
       }

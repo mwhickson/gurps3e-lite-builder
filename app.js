@@ -173,6 +173,7 @@ export function computeCharacter(charState, data) {
   const advMap = new Map((data.advantages?.items || []).map((i) => [i.id, i]));
   const disMap = new Map((data.disadvantages?.items || []).map((i) => [i.id, i]));
   const skillMap = new Map((data.skills?.items || []).map((i) => [i.id, i]));
+  const spellMap = new Map((data.skills?.spells || []).map((i) => [i.id, i]));
 
   const attrs = charState.attributes;
   const attrPoints = {
@@ -234,10 +235,41 @@ export function computeCharacter(charState, data) {
   });
 
   const skillsTotal = computedSkills.reduce((sum, s) => sum + s.points, 0);
-  const spellsTotal = (charState.spells || []).reduce(
-    (sum, s) => sum + Number(s.points ?? 0),
-    0
-  );
+
+  const indexForSpells = { byId: { advantage: advMap, disadvantage: disMap, skill: skillMap, spell: spellMap } };
+  const mageryLevel = getMageryLevel(charState, indexForSpells);
+  const spellIQ = (attrs.IQ ?? 10) + mageryLevel; // GURPS Lite: spells use IQ + Magery
+
+  // First pass: compute levels; second: evaluate prereqs (some prereqs require another spell at 12+).
+  const baseSpells = (charState.spells || []).map((entry) => {
+    const def = spellMap.get(entry.id);
+    const pts = Number(entry.points ?? 0);
+    if (!def) {
+      return { ...entry, name: entry.id, points: pts, level: null, relative: null, class: null };
+    }
+    const calc = skillLevelFromPoints(
+      { type: "mental", difficulty: "hard", attribute: "IQ" },
+      spellIQ,
+      pts,
+      data.skills || {}
+    );
+    return {
+      ...entry,
+      name: def.name,
+      points: pts,
+      level: calc.level,
+      relative: calc.relative,
+      class: def.class || null
+    };
+  });
+  const spellLevels = new Map(baseSpells.filter((s) => s.level != null).map((s) => [s.id, s.level]));
+  const computedSpells = baseSpells.map((s) => {
+    const def = spellMap.get(s.id);
+    if (!def) return { ...s, prerequisitesMet: true, missingPrereqs: [] };
+    const prereq = evaluateSpellPrerequisites(def, { ...charState, spells: charState.spells || [] }, indexForSpells, { spellLevels });
+    return { ...s, prerequisitesMet: prereq.met, missingPrereqs: prereq.missing };
+  });
+  const spellsTotal = computedSpells.reduce((sum, s) => sum + s.points, 0);
 
   const totalPoints =
     attributesTotal +
@@ -465,6 +497,9 @@ export function computeCharacter(charState, data) {
       remainingWealth: startingWealth - gearCost
     },
     computedSkills,
+    computedSpells,
+    mageryLevel,
+    spellIQ,
     weapons,
     warnings
   };
@@ -487,21 +522,34 @@ export function saveCharacter(state) {
   }
 }
 
+function normalizeStateShape(parsed) {
+  const base = structuredClone(DEFAULT_CHARACTER);
+  const merged = {
+    ...base,
+    ...(parsed && typeof parsed === "object" ? parsed : {}),
+    meta: { ...base.meta, ...((parsed && parsed.meta) || {}) },
+    attributes: { ...base.attributes, ...((parsed && parsed.attributes) || {}) },
+    advantages: Array.isArray(parsed?.advantages) ? parsed.advantages : base.advantages,
+    disadvantages: Array.isArray(parsed?.disadvantages) ? parsed.disadvantages : base.disadvantages,
+    quirks: Array.isArray(parsed?.quirks) ? parsed.quirks : base.quirks,
+    skills: Array.isArray(parsed?.skills) ? parsed.skills : base.skills,
+    spells: Array.isArray(parsed?.spells) ? parsed.spells : base.spells,
+    equipment: {
+      ...base.equipment,
+      ...((parsed && parsed.equipment) || {}),
+      weapons: Array.isArray(parsed?.equipment?.weapons) ? parsed.equipment.weapons : base.equipment.weapons,
+      gear: Array.isArray(parsed?.equipment?.gear) ? parsed.equipment.gear : base.equipment.gear
+    }
+  };
+  return normalizeTraitCostSigns(merged);
+}
+
 export function loadCharacter() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return { state: structuredClone(DEFAULT_CHARACTER), error: null };
   try {
     const parsed = JSON.parse(raw);
-    const state = normalizeTraitCostSigns({
-      ...structuredClone(DEFAULT_CHARACTER),
-      ...parsed,
-      meta: { ...DEFAULT_CHARACTER.meta, ...(parsed.meta || {}) },
-      attributes: {
-        ...DEFAULT_CHARACTER.attributes,
-        ...(parsed.attributes || {})
-      }
-    });
-    return { state, error: null };
+    return { state: normalizeStateShape(parsed), error: null };
   } catch (err) {
     return {
       state: structuredClone(DEFAULT_CHARACTER),
@@ -534,16 +582,7 @@ export function importCharacterJSON(jsonText) {
   if (!parsed || typeof parsed !== "object" || !parsed.attributes) {
     throw new Error("Invalid character JSON payload.");
   }
-  const merged = {
-    ...structuredClone(DEFAULT_CHARACTER),
-    ...parsed,
-    meta: { ...DEFAULT_CHARACTER.meta, ...(parsed.meta || {}) },
-    attributes: {
-      ...DEFAULT_CHARACTER.attributes,
-      ...(parsed.attributes || {})
-    }
-  };
-  return normalizeTraitCostSigns(merged);
+  return normalizeStateShape(parsed);
 }
 
 function setText(id, text) {
@@ -666,10 +705,33 @@ function renderSheet(state, computed, data) {
     }
   }
 
+  const spellsUl = document.getElementById("list-spells");
+  if (spellsUl) {
+    spellsUl.innerHTML = "";
+    for (const s of computed.computedSpells || []) {
+      const li = document.createElement("li");
+      const label = s.level != null ? `${s.name}-${s.level}` : s.name;
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = label;
+      if (!s.prerequisitesMet) {
+        nameSpan.title = `Missing prerequisites: ${s.missingPrereqs.join(", ")}`;
+        nameSpan.textContent += " *";
+      }
+      const ptsSpan = document.createElement("span");
+      ptsSpan.className = "trait-cost tabular";
+      ptsSpan.textContent = `${s.points} ${s.points === 1 ? "pt" : "pts"}`;
+      li.append(nameSpan, ptsSpan);
+      spellsUl.appendChild(li);
+    }
+  }
+  const spellsSection = document.getElementById("section-spells");
+  if (spellsSection) spellsSection.hidden = (computed.computedSpells || []).length === 0;
+
   setText("total-advantages", computed.summary.advantages);
   setText("total-disadvantages", computed.summary.disadvantages);
   setText("total-quirks", computed.summary.quirks);
   setText("total-skills", computed.summary.skills);
+  setText("total-spells", computed.summary.spells);
   setText(
     "total-wealth",
     `$${computed.economy.remainingWealth} left / $${computed.economy.startingWealth} (gear $${computed.economy.gearCost})`
@@ -734,8 +796,8 @@ function renderSheet(state, computed, data) {
   );
   setText(
     "tally-breakdown",
-    `Attr ${computed.summary.attributes} | Adv ${computed.summary.advantages} | Dis ${computed.summary.disadvantages} | Quirk ${computed.summary.quirks} | Skill ${computed.summary.skills}`
-  );  
+    `Attr ${computed.summary.attributes} | Adv ${computed.summary.advantages} | Dis ${computed.summary.disadvantages} | Quirk ${computed.summary.quirks} | Skill ${computed.summary.skills} | Spell ${computed.summary.spells}`
+  );
 }
 
 function fillSelect(selectEl, items, includeNone = false) {
@@ -829,6 +891,7 @@ async function boot() {
     fillSelect(document.getElementById("pick-adv"), data.advantages?.items || []);
     fillSelect(document.getElementById("pick-dis"), data.disadvantages?.items || []);
     fillSelect(document.getElementById("pick-skill"), data.skills?.items || []);
+    fillSelect(document.getElementById("pick-spell"), data.skills?.spells || []);
     fillSelect(document.getElementById("pick-armor"), data.equipment?.armor || [], true);
     fillSelect(document.getElementById("pick-shield"), data.equipment?.shields || [], true);
 
@@ -837,6 +900,84 @@ async function boot() {
       const lvl = document.getElementById(levelId);
       const cost = document.getElementById(costId);
       const hint = document.getElementById(hintId);
+      const calcRow = document.getElementById(`${selectId}-calc`);
+
+      const renderCalc = (def) => {
+        if (!calcRow) return;
+        calcRow.innerHTML = "";
+        calcRow.hidden = true;
+        if (!def || (def.costType || "fixed") !== "variable") return;
+
+        const makeSelect = (id, label, options) => {
+          const wrap = document.createElement("label");
+          wrap.textContent = label + " ";
+          const s = document.createElement("select");
+          s.id = id;
+          for (const [v, t] of options) {
+            const o = document.createElement("option");
+            o.value = v; o.textContent = t; s.appendChild(o);
+          }
+          wrap.appendChild(s);
+          return wrap;
+        };
+        const makeCheck = (id, label) => {
+          const wrap = document.createElement("label");
+          const c = document.createElement("input");
+          c.type = "checkbox"; c.id = id;
+          wrap.append(c, document.createTextNode(" " + label));
+          return wrap;
+        };
+        const makeNum = (id, label, attrs = {}) => {
+          const wrap = document.createElement("label");
+          wrap.textContent = label + " ";
+          const i = document.createElement("input");
+          i.type = "number"; i.id = id; i.className = "tiny-num";
+          Object.assign(i, attrs);
+          wrap.appendChild(i);
+          return wrap;
+        };
+
+        if (def.id === "duty") {
+          calcRow.append(
+            makeSelect(`${selectId}-freq`, "Frequency", [
+              ["occasionally", "Occasionally (-2)"],
+              ["fairly_often", "Fairly often (-5)"],
+              ["quite_often", "Quite often (-10)"],
+              ["almost_all_the_time", "Almost all the time (-15)"]
+            ]),
+            makeCheck(`${selectId}-dangerous`, "Dangerous"),
+            makeCheck(`${selectId}-hazardous`, "Extremely hazardous (-20)")
+          );
+          calcRow.querySelector(`#${selectId}-dangerous`).checked = true;
+          calcRow.hidden = false;
+        } else if (def.id === "reputation" || def.id === "reputation-bad") {
+          calcRow.append(
+            makeNum(`${selectId}-rep-level`, "Level", { min: 1, max: 4, value: 1, step: 1 }),
+            makeSelect(`${selectId}-rep-class`, "Affected", [
+              ["everyone", "Almost everyone (x1)"],
+              ["large", "Large class (x1/2)"],
+              ["small", "Small class (x1/3)"]
+            ]),
+            makeSelect(`${selectId}-rep-freq`, "Frequency", [
+              ["all_the_time", "All the time (x1)"],
+              ["sometimes", "Sometimes (x1/2)"],
+              ["occasionally", "Occasionally (x1/3)"]
+            ])
+          );
+          calcRow.hidden = false;
+        } else if (["ally", "patron", "dependent", "enemy"].includes(def.id) || /frequency/i.test(def.notes || "")) {
+          calcRow.append(
+            makeNum(`${selectId}-base`, "Base pts", { step: 1, value: kind === "disadvantage" ? -5 : 5 }),
+            makeSelect(`${selectId}-freq`, "Frequency", [
+              ["rare", "Rarely (x1/2)"],
+              ["fairly_often", "Fairly often (x1)"],
+              ["quite_often", "Quite often (x2)"],
+              ["almost_all_the_time", "Almost all the time (x3)"]
+            ])
+          );
+          calcRow.hidden = false;
+        }
+      };
 
       const sync = () => {
         const def = catalogMap.get(sel?.value);
@@ -847,11 +988,14 @@ async function boot() {
 
         if (lvl) lvl.hidden = !isLeveled;
         if (cost) {
-          cost.hidden = !isVariable;
+          // hide manual cost when we have a calculator for this specific variable trait
+          const hasCalc = ["duty", "reputation", "reputation-bad", "ally", "patron", "dependent", "enemy"].includes(def.id) || /frequency/i.test(def.notes || "");
+          cost.hidden = !(isVariable && !hasCalc);
           cost.value = "";
           cost.placeholder = kind === "disadvantage" ? "Pts (refund)" : "Pts";
           cost.min = "0";
         }
+        renderCalc(def);
         if (hint) {
           let base = "";
           if (type === "fixed") base = `Fixed cost: ${def.cost ?? 0} pts`;
@@ -860,9 +1004,10 @@ async function boot() {
           else {
             base =
               kind === "disadvantage"
-                ? "Variable cost — enter points as a positive number (it will be applied as a refund/negative)."
-                : "Variable cost — enter point cost as a positive number.";
+                ? "Variable cost — use calculator below or enter points (applied as a refund/negative)."
+                : "Variable cost — use calculator below or enter point cost (positive).";
           }
+          if (def.notes) base += ` (${def.notes})`;
           const eligibility = checkTraitEligibility(def, state, index);
           hint.textContent = eligibility.eligible
             ? base
@@ -872,10 +1017,11 @@ async function boot() {
 
       sel?.addEventListener("change", sync);
       sync();
+      return sync;
     };
 
-    wireTraitPicker("pick-adv", "pick-adv-level", "pick-adv-cost", "pick-adv-hint", index.byId.advantage, "advantage");
-    wireTraitPicker("pick-dis", "pick-dis-level", "pick-dis-cost", "pick-dis-hint", index.byId.disadvantage, "disadvantage");
+    const syncAdvPicker = wireTraitPicker("pick-adv", "pick-adv-level", "pick-adv-cost", "pick-adv-hint", index.byId.advantage, "advantage");
+    const syncDisPicker = wireTraitPicker("pick-dis", "pick-dis-level", "pick-dis-cost", "pick-dis-hint", index.byId.disadvantage, "disadvantage");
     
     const sheetEl = document.querySelector(".sheet");
     const tallyBar = document.getElementById("tally-bar");
@@ -974,6 +1120,59 @@ async function boot() {
         });
       };
 
+      const bindEditableList = (elId, items, labelFn, onChange, onRemove) => {
+        const ul = document.getElementById(elId);
+        if (!ul) return;
+        ul.innerHTML = "";
+        items.forEach((item, idx) => {
+          const li = document.createElement("li");
+          const left = document.createElement("div");
+          left.style.display = "flex";
+          left.style.flexDirection = "column";
+          left.style.gap = "0.2rem";
+          const span = document.createElement("span");
+          span.textContent = labelFn(item);
+          const note = document.createElement("input");
+          note.type = "text";
+          note.placeholder = "notes/spec (optional)";
+          note.value = item.notes ?? item.spec ?? "";
+          note.style.font = "inherit";
+          note.style.fontSize = "0.8rem";
+          note.style.padding = "0.2rem 0.35rem";
+          note.addEventListener("change", () => {
+            onChange(idx, note.value);
+            refresh();
+          });
+          left.append(span, note);
+
+          const controls = document.createElement("div");
+          controls.style.display = "flex";
+          controls.style.gap = "0.35rem";
+          controls.style.alignItems = "center";
+          const qty = document.createElement("input");
+          qty.type = "number";
+          qty.min = "1";
+          qty.step = "1";
+          qty.value = String(item.qty ?? 1);
+          qty.className = "tiny-num";
+          qty.title = "Qty";
+          qty.addEventListener("change", () => {
+            item.qty = Math.max(1, Number(qty.value) || 1);
+            refresh();
+          });
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "Remove";
+          btn.addEventListener("click", () => {
+            onRemove(idx);
+            refresh();
+          });
+          controls.append(qty, btn);
+          li.append(left, controls);
+          ul.appendChild(li);
+        });
+      };
+
       bindList(
         "editor-list-adv",
         state.advantages,
@@ -999,15 +1198,28 @@ async function boot() {
         (idx) => state.skills.splice(idx, 1)
       );
       bindList(
+        "editor-list-spells",
+        state.spells || [],
+        (s) => {
+          const def = index.byId.spell.get(s.id);
+          const prereq = def ? evaluateSpellPrerequisites(def, state, index) : { met: true, missing: [] };
+          const note = prereq.met ? "" : ` [missing: ${prereq.missing.join(", ")}]`;
+          return `${def?.name || s.id} (${s.points} pts)${note}`;
+        },
+        (idx) => state.spells.splice(idx, 1)
+      );
+      bindEditableList(
         "editor-list-weapons",
         state.equipment.weapons,
-        (w) => `${w.name || w.id} [${w.category}] x${w.qty ?? 1}`,
+        (w) => `${w.name || w.id} [${w.category}]`,
+        (idx, val) => { state.equipment.weapons[idx].notes = val; },
         (idx) => state.equipment.weapons.splice(idx, 1)
       );
-      bindList(
+      bindEditableList(
         "editor-list-gear",
         state.equipment.gear,
-        (g) => `${g.name} x${g.qty ?? 1}`,
+        (g) => `${g.name} ($${g.cost ?? 0}, ${g.weight ?? 0} lb)`,
+        (idx, val) => { state.equipment.gear[idx].notes = val; },
         (idx) => state.equipment.gear.splice(idx, 1)
       );
     };
@@ -1105,7 +1317,31 @@ async function boot() {
       if (lvlEl && !lvlEl.hidden) {
         entry.level = Math.max(1, Number(lvlEl.value) || 1);
       }
-      if (costEl && !costEl.hidden && costEl.value !== "") {
+
+      // Variable-cost calculators (helpers from pickers.js) take precedence where present.
+      let computedOverride = null;
+      if ((def.costType || "fixed") === "variable") {
+        if (def.id === "duty") {
+          const freq = document.getElementById(`${selectId}-freq`)?.value || "fairly_often";
+          const dangerous = !!document.getElementById(`${selectId}-dangerous`)?.checked;
+          const hazardous = !!document.getElementById(`${selectId}-hazardous`)?.checked;
+          computedOverride = calcDutyCost({ frequency: freq, dangerous, hazardous });
+        } else if (def.id === "reputation" || def.id === "reputation-bad") {
+          const level = Math.max(1, Number(document.getElementById(`${selectId}-rep-level`)?.value) || 1);
+          const affectedClass = document.getElementById(`${selectId}-rep-class`)?.value || "everyone";
+          const frequency = document.getElementById(`${selectId}-rep-freq`)?.value || "all_the_time";
+          const signedLevel = def.id === "reputation-bad" ? -level : level;
+          computedOverride = calcReputationCost({ level: signedLevel, affectedClass, frequency });
+        } else if (["ally", "patron", "dependent", "enemy"].includes(def.id) || /frequency/i.test(def.notes || "")) {
+          const base = Number(document.getElementById(`${selectId}-base`)?.value);
+          const freq = document.getElementById(`${selectId}-freq`)?.value || "fairly_often";
+          if (Number.isFinite(base)) computedOverride = calcFrequencyCost(base, freq);
+        }
+      }
+
+      if (computedOverride !== null && Number.isFinite(computedOverride)) {
+        entry.costOverride = kind === "disadvantage" ? -Math.abs(computedOverride) : Math.abs(computedOverride);
+      } else if (costEl && !costEl.hidden && costEl.value !== "") {
         const raw = Number(costEl.value);
         if (Number.isFinite(raw)) {
           // Advantages cost points (positive); disadvantages refund points (negative).
@@ -1138,6 +1374,39 @@ async function boot() {
         state.skills.push({ id, points });
         refresh();
       }
+    });
+
+    const syncSpellHint = () => {
+      const sel = document.getElementById("pick-spell");
+      const hint = document.getElementById("pick-spell-hint");
+      const def = index.byId.spell.get(sel?.value);
+      if (!def || !hint) return;
+      const prereq = evaluateSpellPrerequisites(def, state, index);
+      const prereqText = (def.prerequisites && def.prerequisites.length)
+        ? `Prereqs: ${def.prerequisites.join(", ")}`
+        : "No prerequisites";
+      hint.textContent = prereq.met
+        ? `${prereqText}.`
+        : `${prereqText}. Missing: ${prereq.missing.join(", ")}.`;
+    };
+    document.getElementById("pick-spell")?.addEventListener("change", syncSpellHint);
+    syncSpellHint();
+
+    document.getElementById("btn-add-spell")?.addEventListener("click", () => {
+      const id = document.getElementById("pick-spell").value;
+      const points = Math.max(1, Number(document.getElementById("pick-spell-pts").value) || 1);
+      const def = index.byId.spell.get(id);
+      if (!id || !def) return;
+      const prereq = evaluateSpellPrerequisites(def, state, index);
+      if (!prereq.met) {
+        if (statusEl) statusEl.textContent = `Cannot add ${def.name}: missing ${prereq.missing.join(", ")}`;
+        syncSpellHint();
+        return;
+      }
+      state.spells = state.spells || [];
+      state.spells.push({ id, points });
+      refresh();
+      syncSpellHint();
     });
     document.getElementById("pick-armor")?.addEventListener("change", (e) => {
       state.equipment.armorId = e.target.value || null;

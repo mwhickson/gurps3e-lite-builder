@@ -3,16 +3,21 @@
 ## Completed (this pass)
 - **Portrait UX:** Editor shows "portrait loaded" status + thumbnail; remove is disabled when no portrait is present; portrait state syncs on load/import/reset.
 - **Variable-cost sign normalization:** Manual trait cost entry now normalizes by type (advantages => positive, disadvantages => negative) so entering `15` on a disadvantage applies `-15`. Existing loaded/imported states are normalized too.
-- **Storage/import hardening:** `saveCharacter()` is wrapped in `try/catch` and surfaces quota/save errors; import/load errors are surfaced in status instead of failing silently. Portrait uploads are size-checked after resize.
+- **Storage/import hardening:** `saveCharacter()` is wrapped in `try/catch` and surfaces quota/save errors; import/load errors are surfaced in status instead of failing silently. Portrait uploads are size-checked after resize. State shape is normalized on load/import.
 - **Engine/render consistency (partial):** Move is computed once in `computeCharacter()` and reused by render. Armor combat/perception penalties and notable encumbrance now surface as warnings. Possessions shows remaining/starting wealth and gear cost.
-- **Trait eligibility feedback (initial):** Trait picker shows eligibility reasons and blocks ineligible adds using `checkTraitEligibility()`.
+- **Trait eligibility feedback:** Trait picker shows eligibility reasons and blocks ineligible adds using `checkTraitEligibility()`.
+- **Spells/Magic (initial):** Spells tab + sheet section added. Spells compute as Mental/Hard (IQ + Magery) using the existing skill-cost curve; spell points count in totals/breakdown. Prereq checks use `evaluateSpellPrerequisites()` (including spell-at-12+ via computed spell levels) and block/warn on add.
+- **Variable-cost calculators (initial):** Duty/Reputation/frequency-based variable traits get calculator inputs (using `calcDutyCost/calcFrequencyCost/calcReputationCost`); manual override remains for other variable cases.
+- **Basic in-place editing:** Weapons/gear now support qty + notes editing in the editor list (remove still available).
+- **Reference link:** Official GURPS Lite (3e) PDF link added to README and in-app footer (reference only; not included in repo).
 
 ## Remaining
-- **Spells & Magic section:** `DEFAULT_CHARACTER.spells`, `spellsTotal`, and `evaluateSpellPrerequisites()` are already in the engine, just not surfaced in the drawer or rendered on the sheet.
-- **Custom / frequency-based trait calculators:** `calcDutyCost()`, `calcFrequencyCost()`, and `calcReputationCost()` are sitting in `pickers.js`; right now variable traits only fall back to a raw numeric override.
-- **Quantity, notes, and specialization editing:** Weapons, gear, traits, and skills can be added and removed, not edited in place (e.g., `qty` > 1, weapon `attackMode`, skill `spec`, or `costOverride` tweaks).
+- **Spells/Magic polish:** Show spell class/cost/maintenance notes in picker, support spell editing/removal UX refinements, and consider a "has magic" toggle visibility rule.
+- **Variable-cost calculators (more):** Cover more variable traits (ally/patron/dependent/enemy base-cost presets), and expose calculator choices as editable metadata (not just costOverride).
+- **Quantity/notes/specialization editing (more):** Skills (spec/TL/points), traits (level/costOverride/notes), weapons (attack mode/category-specific fields) still not editable in place.
 - **Combat & economy polish (remaining):** More explicit `data.isStripped` fallback behavior for economy/pricing; optional over-encumbrance detail beyond warning.
-- **Point-buy UX (back burner):** "Spend points, not set value" with delta preview (`current -> next: ±cost, unspent after`) and a stepper/buy mode for attributes/skills. Needs careful UX to avoid confusion.
+- **Point-buy UX (back burner):** "Spend points, not set value" with delta preview (`current -> next: ±cost, unspent after`) and a stepper/buy mode for attributes/skills.
 
 ## Notes
-- GURPS Lite PDF/reference may be useful for future rule-edge cases (spells/prereqs, nuanced trait wording), but current executable rules + JSON data cover most implemented behavior.
+- GURPS Lite PDF/reference is useful for rules-edge cases (spells/prereqs, trait wording) but should be used as reference only; no verbatim copyrighted rules/text copied into repo.
+- No Node runtime is intentional; validation is via Python scripts + data-driven checks.
