@@ -7,135 +7,1794 @@
   },
   "costTables": {
     "physical": {
-      "easy": { "-3": 0.5, "-2": 0.5, "-1": 0.5, "0": 1, "1": 2, "2": 4, "3": 8, "4": 16 },
-      "average": { "-3": null, "-2": 0.5, "-1": 1, "0": 2, "1": 4, "2": 8, "3": 16, "4": 24 },
-      "hard": { "-3": null, "-2": null, "-1": 1, "0": 2, "1": 4, "2": 8, "3": 16, "4": 24 },
+      "easy": {
+        "-3": 0.5,
+        "-2": 0.5,
+        "-1": 0.5,
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "3": 8,
+        "4": 16
+      },
+      "average": {
+        "-3": null,
+        "-2": 0.5,
+        "-1": 1,
+        "0": 2,
+        "1": 4,
+        "2": 8,
+        "3": 16,
+        "4": 24
+      },
+      "hard": {
+        "-3": null,
+        "-2": null,
+        "-1": 1,
+        "0": 2,
+        "1": 4,
+        "2": 8,
+        "3": 16,
+        "4": 24
+      },
       "stepAbove4PerLevel": 8
     },
     "mental": {
-      "easy": { "-4": null, "-3": null, "-2": 0.5, "-1": 0.5, "0": 1, "1": 2, "2": 4, "stepAbove2PerLevel": 2 },
-      "average": { "-4": null, "-3": 0.5, "-2": 0.5, "-1": 1, "0": 2, "1": 4, "2": 6, "stepAbove2PerLevel": 2 },
-      "hard": { "-4": null, "-3": 0.5, "-2": 1, "-1": 2, "0": 4, "1": 6, "2": 8, "stepAbove2PerLevel": 2 },
-      "veryHard": { "-4": 0.5, "-3": 1, "-2": 2, "-1": 4, "0": 8, "1": 12, "2": 16, "stepAbove2PerLevel": 4 }
+      "easy": {
+        "-4": null,
+        "-3": null,
+        "-2": 0.5,
+        "-1": 0.5,
+        "0": 1,
+        "1": 2,
+        "2": 4,
+        "stepAbove2PerLevel": 2
+      },
+      "average": {
+        "-4": null,
+        "-3": 0.5,
+        "-2": 0.5,
+        "-1": 1,
+        "0": 2,
+        "1": 4,
+        "2": 6,
+        "stepAbove2PerLevel": 2
+      },
+      "hard": {
+        "-4": null,
+        "-3": 0.5,
+        "-2": 1,
+        "-1": 2,
+        "0": 4,
+        "1": 6,
+        "2": 8,
+        "stepAbove2PerLevel": 2
+      },
+      "veryHard": {
+        "-4": 0.5,
+        "-3": 1,
+        "-2": 2,
+        "-1": 4,
+        "0": 8,
+        "1": 12,
+        "2": 16,
+        "stepAbove2PerLevel": 4
+      }
     }
   },
   "items": [
-    { "id": "acrobatics", "name": "Acrobatics", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -6 }], "page": 14 },
-    { "id": "acting", "name": "Acting", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 14 },
-    { "id": "animal-handling", "name": "Animal Handling", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 14 },
-    { "id": "area-knowledge", "name": "Area Knowledge", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -4, "note": "residents only" }], "page": 14 },
-    { "id": "armoury", "name": "Armoury", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 14 },
-    { "id": "artist", "name": "Artist", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 14 },
-    { "id": "bard", "name": "Bard", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 14 },
-    { "id": "blacksmith", "name": "Blacksmith", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 14 },
-    { "id": "boxing", "name": "Boxing", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [], "parryRule": "two_thirds_rounded_down", "page": 14 },
-    { "id": "brawling", "name": "Brawling", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [], "parryRule": "two_thirds_rounded_down", "page": 14 },
-    { "id": "camouflage", "name": "Camouflage", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -4 }], "page": 14 },
-    { "id": "carpentry", "name": "Carpentry", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -4 }, { "stat": "DX", "mod": -4 }], "page": 14 },
-    { "id": "climbing", "name": "Climbing", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "stat": "ST", "mod": -5 }], "page": 14 },
-    { "id": "computer-operation", "name": "Computer Operation", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -4 }], "page": 14 },
-    { "id": "computer-programming", "name": "Computer Programming", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [], "page": 15 },
-    { "id": "cooking", "name": "Cooking", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -4 }], "page": 15 },
-    { "id": "criminology", "name": "Criminology", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -4 }], "page": 15 },
-    { "id": "dancing", "name": "Dancing", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "page": 15 },
-    { "id": "demolition", "name": "Demolition", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "diagnosis", "name": "Diagnosis", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 15 },
-    { "id": "diplomacy", "name": "Diplomacy", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 15 },
-    { "id": "disguise", "name": "Disguise", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "electronics", "name": "Electronics", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [], "page": 15 },
-    { "id": "electronics-operation", "name": "Electronics Operation", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "engineer", "name": "Engineer", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [], "page": 15 },
-    { "id": "escape", "name": "Escape", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -6 }], "page": 15 },
-    { "id": "fast-talk", "name": "Fast-Talk", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "first-aid", "name": "First Aid", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "forensics", "name": "Forensics", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [], "page": 15 },
-    { "id": "forgery", "name": "Forgery", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -6 }, { "stat": "DX", "mod": -8 }], "page": 15 },
-    { "id": "gambling", "name": "Gambling", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "axe-mace", "name": "Axe/Mace", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "blackjack", "name": "Blackjack", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "parryRule": "none", "page": 15 },
-    { "id": "broadsword", "name": "Broadsword", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "skill": "shortsword", "mod": -2 }, { "skill": "force-sword", "mod": -3 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "fencing", "name": "Fencing", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "parryRule": "two_thirds_rounded_down", "page": 15 },
-    { "id": "flail", "name": "Flail", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -6 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "force-sword", "name": "Force Sword", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": true, "defaults": [{ "stat": "DX", "mod": -5 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "knife", "name": "Knife", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "parryRule": "half_minus_1", "page": 15 },
-    { "id": "knife-throwing", "name": "Knife Throwing", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "page": 15 },
-    { "id": "polearm", "name": "Polearm", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "shortsword", "name": "Shortsword", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "skill": "broadsword", "mod": -2 }, { "skill": "force-sword", "mod": -3 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "spear", "name": "Spear", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "skill": "staff", "mod": -2 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "staff", "name": "Staff", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "skill": "spear", "mod": -2 }], "parryRule": "two_thirds_rounded_down", "page": 15 },
-    { "id": "two-handed-axe-mace", "name": "Two-Handed Axe/Mace", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "two-handed-sword", "name": "Two-Handed Sword", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "skill": "force-sword", "mod": -3 }], "parryRule": "half_rounded_down", "page": 15 },
-    { "id": "holdout", "name": "Holdout", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 15 },
-    { "id": "humanities", "name": "Humanities", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 15 },
-    { "id": "intimidation", "name": "Intimidation", "type": "mental", "difficulty": "average", "attribute": "ST", "tl": false, "defaults": [{ "stat": "ST", "mod": -5 }], "page": 15 },
-    { "id": "interrogation", "name": "Interrogation", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "jumping", "name": "Jumping", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [], "page": 16 },
-    { "id": "karate", "name": "Karate", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [], "parryRule": "two_thirds_rounded_down", "page": 16 },
-    { "id": "law", "name": "Law", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 16 },
-    { "id": "leadership", "name": "Leadership", "type": "mental", "difficulty": "average", "attribute": "ST", "tl": false, "defaults": [{ "stat": "ST", "mod": -5 }], "page": 16 },
-    { "id": "lockpicking", "name": "Lockpicking", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "masonry", "name": "Masonry", "type": "physical", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -3 }], "page": 16 },
-    { "id": "mechanic", "name": "Mechanic", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "merchant", "name": "Merchant", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "meteorology", "name": "Meteorology", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "beam-weapons", "name": "Beam Weapons", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": true, "defaults": [{ "stat": "DX", "mod": -4 }], "tlSkillBonus": true, "page": 16 },
-    { "id": "black-powder-weapons", "name": "Black Powder Weapons", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": true, "defaults": [{ "stat": "DX", "mod": -4 }], "tlSkillBonus": true, "page": 16 },
-    { "id": "bow", "name": "Bow", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -6 }], "page": 16 },
-    { "id": "crossbow", "name": "Crossbow", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "page": 16 },
-    { "id": "guns", "name": "Guns", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": true, "defaults": [{ "stat": "DX", "mod": -4 }], "tlSkillBonus": true, "page": 16 },
-    { "id": "sling", "name": "Sling", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -6 }], "page": 16 },
-    { "id": "musical-instrument", "name": "Musical Instrument", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [], "page": 16 },
-    { "id": "natural-sciences", "name": "Natural Sciences", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 16 },
-    { "id": "naturalist", "name": "Naturalist", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 16 },
-    { "id": "navigation", "name": "Navigation", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [], "page": 16 },
-    { "id": "occultism", "name": "Occultism", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 16 },
-    { "id": "photography", "name": "Photography", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "physician", "name": "Physician", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -7 }], "page": 16 },
-    { "id": "pickpocket", "name": "Pickpocket", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -6 }], "page": 16 },
-    { "id": "research", "name": "Research", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "riding", "name": "Riding", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "page": 16 },
-    { "id": "running", "name": "Running", "type": "physical", "difficulty": "hard", "attribute": "HT", "tl": false, "defaults": [], "page": 16 },
-    { "id": "savoir-faire", "name": "Savoir-Faire", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -4 }], "page": 15 },
-    { "id": "sex-appeal", "name": "Sex Appeal", "type": "mental", "difficulty": "average", "attribute": "HT", "tl": false, "defaults": [{ "stat": "HT", "mod": -3 }], "page": 16 },
-    { "id": "shadowing", "name": "Shadowing", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 17 },
-    { "id": "shield", "name": "Shield", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "blockRule": "half_rounded_down", "page": 17 },
-    { "id": "singing", "name": "Singing", "type": "physical", "difficulty": "easy", "attribute": "HT", "tl": false, "defaults": [{ "stat": "HT", "mod": -4 }], "page": 17 },
-    { "id": "social-sciences", "name": "Social Sciences", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 17 },
-    { "id": "stealth", "name": "Stealth", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }, { "stat": "DX", "mod": -5 }], "page": 17 },
-    { "id": "streetwise", "name": "Streetwise", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 16 },
-    { "id": "survival", "name": "Survival", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 17 },
-    { "id": "swimming", "name": "Swimming", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "ST", "mod": -5 }, { "stat": "DX", "mod": -4 }], "page": 17 },
-    { "id": "tactics", "name": "Tactics", "type": "mental", "difficulty": "hard", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -6 }], "page": 17 },
-    { "id": "teaching", "name": "Teaching", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 17 },
-    { "id": "throwing", "name": "Throwing", "type": "physical", "difficulty": "hard", "attribute": "DX", "tl": false, "defaults": [], "page": 17 },
-    { "id": "thrown-weapon", "name": "Thrown Weapon", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "page": 17 },
-    { "id": "tracking", "name": "Tracking", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 17 },
-    { "id": "traps", "name": "Traps", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": true, "defaults": [{ "stat": "IQ", "mod": -5 }, { "stat": "DX", "mod": -5 }], "page": 17 },
-    { "id": "bicycling", "name": "Vehicle: Bicycling", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }], "page": 17 },
-    { "id": "boating", "name": "Vehicle: Boating", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "page": 17 },
-    { "id": "driving", "name": "Vehicle: Driving", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "stat": "IQ", "mod": -5 }], "page": 17 },
-    { "id": "motorcycle", "name": "Vehicle: Motorcycle", "type": "physical", "difficulty": "easy", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -4 }, { "stat": "IQ", "mod": -4 }], "page": 17 },
-    { "id": "piloting", "name": "Vehicle: Piloting", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }], "page": 17 },
-    { "id": "powerboat", "name": "Vehicle: Powerboat", "type": "physical", "difficulty": "average", "attribute": "DX", "tl": false, "defaults": [{ "stat": "DX", "mod": -5 }, { "stat": "IQ", "mod": -5 }], "page": 17 },
-    { "id": "writing", "name": "Writing", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -5 }], "page": 17 },
-    { "id": "language", "name": "Language", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [], "page": 17 },
-    { "id": "gesture", "name": "Gesture", "type": "mental", "difficulty": "easy", "attribute": "IQ", "tl": false, "defaults": [{ "stat": "IQ", "mod": -4 }], "page": 17 },
-    { "id": "sign-language", "name": "Sign Language", "type": "mental", "difficulty": "average", "attribute": "IQ", "tl": false, "defaults": [], "page": 17 }
+    {
+      "id": "acrobatics",
+      "name": "Acrobatics",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -6
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "acting",
+      "name": "Acting",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "animal-handling",
+      "name": "Animal Handling",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "area-knowledge",
+      "name": "Area Knowledge",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4,
+          "note": "residents only"
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "armoury",
+      "name": "Armoury",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "artist",
+      "name": "Artist",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "axe-mace",
+      "name": "Axe/Mace",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "bard",
+      "name": "Bard",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "beam-weapons",
+      "name": "Beam Weapons",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "tlSkillBonus": true,
+      "page": 16
+    },
+    {
+      "id": "black-powder-weapons",
+      "name": "Black Powder Weapons",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "tlSkillBonus": true,
+      "page": 16
+    },
+    {
+      "id": "blackjack",
+      "name": "Blackjack",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "parryRule": "none",
+      "page": 15
+    },
+    {
+      "id": "blacksmith",
+      "name": "Blacksmith",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "bow",
+      "name": "Bow",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "boxing",
+      "name": "Boxing",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [],
+      "parryRule": "two_thirds_rounded_down",
+      "page": 14
+    },
+    {
+      "id": "brawling",
+      "name": "Brawling",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [],
+      "parryRule": "two_thirds_rounded_down",
+      "page": 14
+    },
+    {
+      "id": "broadsword",
+      "name": "Broadsword",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "skill": "shortsword",
+          "mod": -2
+        },
+        {
+          "skill": "force-sword",
+          "mod": -3
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "camouflage",
+      "name": "Camouflage",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "carpentry",
+      "name": "Carpentry",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        },
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "climbing",
+      "name": "Climbing",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "stat": "ST",
+          "mod": -5
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "computer-operation",
+      "name": "Computer Operation",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 14
+    },
+    {
+      "id": "computer-programming",
+      "name": "Computer Programming",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [],
+      "page": 15
+    },
+    {
+      "id": "cooking",
+      "name": "Cooking",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "criminology",
+      "name": "Criminology",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "dancing",
+      "name": "Dancing",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "demolition",
+      "name": "Demolition",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "diagnosis",
+      "name": "Diagnosis",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "diplomacy",
+      "name": "Diplomacy",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "disguise",
+      "name": "Disguise",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "electronics",
+      "name": "Electronics",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [],
+      "page": 15
+    },
+    {
+      "id": "electronics-operation",
+      "name": "Electronics Operation",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "engineer",
+      "name": "Engineer",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [],
+      "page": 15
+    },
+    {
+      "id": "escape",
+      "name": "Escape",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -6
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "fast-talk",
+      "name": "Fast-Talk",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "fencing",
+      "name": "Fencing",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "parryRule": "two_thirds_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "first-aid",
+      "name": "First Aid",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "flail",
+      "name": "Flail",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -6
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "force-sword",
+      "name": "Force Sword",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "forensics",
+      "name": "Forensics",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [],
+      "page": 15
+    },
+    {
+      "id": "forgery",
+      "name": "Forgery",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        },
+        {
+          "stat": "DX",
+          "mod": -8
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "gambling",
+      "name": "Gambling",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "gesture",
+      "name": "Gesture",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "guns",
+      "name": "Guns",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "tlSkillBonus": true,
+      "page": 16
+    },
+    {
+      "id": "holdout",
+      "name": "Holdout",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "humanities",
+      "name": "Humanities",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "interrogation",
+      "name": "Interrogation",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "intimidation",
+      "name": "Intimidation",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "ST",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "ST",
+          "mod": -5
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "jumping",
+      "name": "Jumping",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [],
+      "page": 16
+    },
+    {
+      "id": "karate",
+      "name": "Karate",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [],
+      "parryRule": "two_thirds_rounded_down",
+      "page": 16
+    },
+    {
+      "id": "knife",
+      "name": "Knife",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "parryRule": "half_minus_1",
+      "page": 15
+    },
+    {
+      "id": "knife-throwing",
+      "name": "Knife Throwing",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "language",
+      "name": "Language",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [],
+      "page": 17
+    },
+    {
+      "id": "law",
+      "name": "Law",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "ST",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "ST",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "lockpicking",
+      "name": "Lockpicking",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "masonry",
+      "name": "Masonry",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -3
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "mechanic",
+      "name": "Mechanic",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "merchant",
+      "name": "Merchant",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "meteorology",
+      "name": "Meteorology",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "musical-instrument",
+      "name": "Musical Instrument",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [],
+      "page": 16
+    },
+    {
+      "id": "natural-sciences",
+      "name": "Natural Sciences",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "naturalist",
+      "name": "Naturalist",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "navigation",
+      "name": "Navigation",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [],
+      "page": 16
+    },
+    {
+      "id": "occultism",
+      "name": "Occultism",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "photography",
+      "name": "Photography",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "physician",
+      "name": "Physician",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -7
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "pickpocket",
+      "name": "Pickpocket",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "polearm",
+      "name": "Polearm",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "research",
+      "name": "Research",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "riding",
+      "name": "Riding",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "running",
+      "name": "Running",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "HT",
+      "tl": false,
+      "defaults": [],
+      "page": 16
+    },
+    {
+      "id": "savoir-faire",
+      "name": "Savoir-Faire",
+      "type": "mental",
+      "difficulty": "easy",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 15
+    },
+    {
+      "id": "sex-appeal",
+      "name": "Sex Appeal",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "HT",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "HT",
+          "mod": -3
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "shadowing",
+      "name": "Shadowing",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "blockRule": "half_rounded_down",
+      "page": 17
+    },
+    {
+      "id": "shortsword",
+      "name": "Shortsword",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "skill": "broadsword",
+          "mod": -2
+        },
+        {
+          "skill": "force-sword",
+          "mod": -3
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "sign-language",
+      "name": "Sign Language",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [],
+      "page": 17
+    },
+    {
+      "id": "singing",
+      "name": "Singing",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "HT",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "HT",
+          "mod": -4
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "sling",
+      "name": "Sling",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -6
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "social-sciences",
+      "name": "Social Sciences",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "skill": "staff",
+          "mod": -2
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "staff",
+      "name": "Staff",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "skill": "spear",
+          "mod": -2
+        }
+      ],
+      "parryRule": "two_thirds_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "stealth",
+      "name": "Stealth",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        },
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "streetwise",
+      "name": "Streetwise",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 16
+    },
+    {
+      "id": "survival",
+      "name": "Survival",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "swimming",
+      "name": "Swimming",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "ST",
+          "mod": -5
+        },
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "tactics",
+      "name": "Tactics",
+      "type": "mental",
+      "difficulty": "hard",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -6
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "teaching",
+      "name": "Teaching",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "throwing",
+      "name": "Throwing",
+      "type": "physical",
+      "difficulty": "hard",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [],
+      "page": 17
+    },
+    {
+      "id": "thrown-weapon",
+      "name": "Thrown Weapon",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "tracking",
+      "name": "Tracking",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "traps",
+      "name": "Traps",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": true,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        },
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "two-handed-axe-mace",
+      "name": "Two-Handed Axe/Mace",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "two-handed-sword",
+      "name": "Two-Handed Sword",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "skill": "force-sword",
+          "mod": -3
+        }
+      ],
+      "parryRule": "half_rounded_down",
+      "page": 15
+    },
+    {
+      "id": "bicycling",
+      "name": "Vehicle: Bicycling",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "boating",
+      "name": "Vehicle: Boating",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "driving",
+      "name": "Vehicle: Driving",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "motorcycle",
+      "name": "Vehicle: Motorcycle",
+      "type": "physical",
+      "difficulty": "easy",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -4
+        },
+        {
+          "stat": "IQ",
+          "mod": -4
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "piloting",
+      "name": "Vehicle: Piloting",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "powerboat",
+      "name": "Vehicle: Powerboat",
+      "type": "physical",
+      "difficulty": "average",
+      "attribute": "DX",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "DX",
+          "mod": -5
+        },
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    },
+    {
+      "id": "writing",
+      "name": "Writing",
+      "type": "mental",
+      "difficulty": "average",
+      "attribute": "IQ",
+      "tl": false,
+      "defaults": [
+        {
+          "stat": "IQ",
+          "mod": -5
+        }
+      ],
+      "page": 17
+    }
   ],
   "spells": [
-    { "id": "create-fire", "name": "Create Fire", "class": "area", "timeToCastSec": 1, "duration": "1 minute", "cost": "base 2", "maintainCost": "half", "prerequisites": ["ignite-fire"], "page": 30 },
-    { "id": "daze", "name": "Daze", "class": "resisted", "resistedBy": "HT", "timeToCastSec": 2, "duration": "1 minute", "cost": 3, "maintainCost": 2, "prerequisites": ["foolishness"], "page": 30 },
-    { "id": "detect-magic", "name": "Detect Magic", "class": "regular", "timeToCastSec": 5, "duration": "instantaneous", "cost": 2, "maintainCost": null, "prerequisites": ["magery"], "page": 30 },
-    { "id": "fireball", "name": "Fireball", "class": "missile", "timeToCastSec": 3, "duration": "until thrown", "cost": "1-3", "maintainCost": null, "prerequisites": ["magery", "create-fire", "shape-fire"], "page": 31 },
-    { "id": "foolishness", "name": "Foolishness", "class": "resisted", "resistedBy": "IQ", "timeToCastSec": 1, "duration": "1 minute", "cost": "1-5", "maintainCost": "half_up", "prerequisites": ["iq-12"], "page": 31 },
-    { "id": "haste", "name": "Haste", "class": "regular", "timeToCastSec": 2, "duration": "1 minute", "cost": 2, "maintainCost": "1/pt", "prerequisites": [], "page": 31 },
-    { "id": "ignite-fire", "name": "Ignite Fire", "class": "regular", "timeToCastSec": 1, "duration": "1 second", "cost": "1-4", "maintainCost": "same", "prerequisites": [], "page": 31 },
-    { "id": "lend-health", "name": "Lend Health", "class": "regular", "timeToCastSec": 1, "duration": "1 hour", "cost": "1/pt", "maintainCost": null, "prerequisites": ["lend-strength"], "page": 31 },
-    { "id": "lend-strength", "name": "Lend Strength", "class": "regular", "timeToCastSec": 1, "duration": "instant", "cost": "any", "maintainCost": null, "prerequisites": ["magery-or-empathy"], "page": 31 },
-    { "id": "light", "name": "Light", "class": "regular", "timeToCastSec": 1, "duration": "1 minute", "cost": 1, "maintainCost": 1, "prerequisites": [], "page": 31 },
-    { "id": "minor-healing", "name": "Minor Healing", "class": "regular", "timeToCastSec": 1, "duration": "permanent", "cost": "1-3", "maintainCost": null, "prerequisites": ["lend-health"], "page": 31 },
-    { "id": "shape-fire", "name": "Shape Fire", "class": "area", "timeToCastSec": 1, "duration": "1 minute", "cost": "base 2", "maintainCost": "half", "prerequisites": ["ignite-fire"], "page": 31 },
-    { "id": "shield", "name": "Shield", "class": "regular", "timeToCastSec": 1, "duration": "1 minute", "cost": "2/PD", "maintainCost": "half", "prerequisites": ["magery-2"], "page": 31 },
-    { "id": "sleep", "name": "Sleep", "class": "resisted", "resistedBy": "HT", "timeToCastSec": 3, "duration": "8 hours", "cost": 4, "maintainCost": null, "prerequisites": ["daze"], "page": 31 }
+    {
+      "id": "create-fire",
+      "name": "Create Fire",
+      "class": "area",
+      "timeToCastSec": 1,
+      "duration": "1 minute",
+      "cost": "base 2",
+      "maintainCost": "half",
+      "prerequisites": [
+        "ignite-fire"
+      ],
+      "page": 30
+    },
+    {
+      "id": "daze",
+      "name": "Daze",
+      "class": "resisted",
+      "resistedBy": "HT",
+      "timeToCastSec": 2,
+      "duration": "1 minute",
+      "cost": 3,
+      "maintainCost": 2,
+      "prerequisites": [
+        "foolishness"
+      ],
+      "page": 30
+    },
+    {
+      "id": "detect-magic",
+      "name": "Detect Magic",
+      "class": "regular",
+      "timeToCastSec": 5,
+      "duration": "instantaneous",
+      "cost": 2,
+      "maintainCost": null,
+      "prerequisites": [
+        "magery"
+      ],
+      "page": 30
+    },
+    {
+      "id": "fireball",
+      "name": "Fireball",
+      "class": "missile",
+      "timeToCastSec": 3,
+      "duration": "until thrown",
+      "cost": "1-3",
+      "maintainCost": null,
+      "prerequisites": [
+        "magery",
+        "create-fire",
+        "shape-fire"
+      ],
+      "page": 31
+    },
+    {
+      "id": "foolishness",
+      "name": "Foolishness",
+      "class": "resisted",
+      "resistedBy": "IQ",
+      "timeToCastSec": 1,
+      "duration": "1 minute",
+      "cost": "1-5",
+      "maintainCost": "half_up",
+      "prerequisites": [
+        "iq-12"
+      ],
+      "page": 31
+    },
+    {
+      "id": "haste",
+      "name": "Haste",
+      "class": "regular",
+      "timeToCastSec": 2,
+      "duration": "1 minute",
+      "cost": 2,
+      "maintainCost": "1/pt",
+      "prerequisites": [],
+      "page": 31
+    },
+    {
+      "id": "ignite-fire",
+      "name": "Ignite Fire",
+      "class": "regular",
+      "timeToCastSec": 1,
+      "duration": "1 second",
+      "cost": "1-4",
+      "maintainCost": "same",
+      "prerequisites": [],
+      "page": 31
+    },
+    {
+      "id": "lend-health",
+      "name": "Lend Health",
+      "class": "regular",
+      "timeToCastSec": 1,
+      "duration": "1 hour",
+      "cost": "1/pt",
+      "maintainCost": null,
+      "prerequisites": [
+        "lend-strength"
+      ],
+      "page": 31
+    },
+    {
+      "id": "lend-strength",
+      "name": "Lend Strength",
+      "class": "regular",
+      "timeToCastSec": 1,
+      "duration": "instant",
+      "cost": "any",
+      "maintainCost": null,
+      "prerequisites": [
+        "magery-or-empathy"
+      ],
+      "page": 31
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "class": "regular",
+      "timeToCastSec": 1,
+      "duration": "1 minute",
+      "cost": 1,
+      "maintainCost": 1,
+      "prerequisites": [],
+      "page": 31
+    },
+    {
+      "id": "minor-healing",
+      "name": "Minor Healing",
+      "class": "regular",
+      "timeToCastSec": 1,
+      "duration": "permanent",
+      "cost": "1-3",
+      "maintainCost": null,
+      "prerequisites": [
+        "lend-health"
+      ],
+      "page": 31
+    },
+    {
+      "id": "shape-fire",
+      "name": "Shape Fire",
+      "class": "area",
+      "timeToCastSec": 1,
+      "duration": "1 minute",
+      "cost": "base 2",
+      "maintainCost": "half",
+      "prerequisites": [
+        "ignite-fire"
+      ],
+      "page": 31
+    },
+    {
+      "id": "shield",
+      "name": "Shield",
+      "class": "regular",
+      "timeToCastSec": 1,
+      "duration": "1 minute",
+      "cost": "2/PD",
+      "maintainCost": "half",
+      "prerequisites": [
+        "magery-2"
+      ],
+      "page": 31
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep",
+      "class": "resisted",
+      "resistedBy": "HT",
+      "timeToCastSec": 3,
+      "duration": "8 hours",
+      "cost": 4,
+      "maintainCost": null,
+      "prerequisites": [
+        "daze"
+      ],
+      "page": 31
+    }
   ]
 }

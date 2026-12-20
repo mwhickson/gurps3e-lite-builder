@@ -168,6 +168,26 @@ export function computeDamageString(baseDice, modStr) {
   return total > 0 ? `${dice}d+${total}` : `${dice}d${total}`;
 }
 
+function getSpellContext(state, data) {
+  const attrs = state.attributes || {};
+  const advMap = new Map((data.advantages?.items || []).map((i) => [i.id, i]));
+  const indexForSpells = { byId: { advantage: advMap } };
+  const mageryLevel = getMageryLevel(state, indexForSpells);
+  const spellIQ = (attrs.IQ ?? 10) + mageryLevel; // GURPS Lite: spells use IQ + Magery
+  const spellLevels = new Map();
+  for (const entry of state.spells || []) {
+    const pts = Number(entry.points ?? 0);
+    const calc = skillLevelFromPoints(
+      { type: "mental", difficulty: "hard", attribute: "IQ" },
+      spellIQ,
+      pts,
+      data.skills || {}
+    );
+    if (calc.level != null) spellLevels.set(entry.id, calc.level);
+  }
+  return { mageryLevel, spellIQ, spellLevels };
+}
+
 export function computeCharacter(charState, data) {
   const attrData = data.attributes || {};
   const advMap = new Map((data.advantages?.items || []).map((i) => [i.id, i]));
@@ -594,7 +614,12 @@ function renderTraitList(listId, entries, catalogMap, resolveFn) {
   const ul = document.getElementById(listId);
   if (!ul) return;
   ul.innerHTML = "";
-  for (const entry of entries) {
+  const sorted = [...(entries || [])].sort((a, b) => {
+    const an = catalogMap.get(a.id)?.name || a.id || "";
+    const bn = catalogMap.get(b.id)?.name || b.id || "";
+    return an.localeCompare(bn, undefined, { sensitivity: "base" });
+  });
+  for (const entry of sorted) {
     const def = catalogMap.get(entry.id);
     const showLevel =
       entry.level != null &&
@@ -692,7 +717,8 @@ function renderSheet(state, computed, data) {
   const skillsUl = document.getElementById("list-skills");
   if (skillsUl) {
     skillsUl.innerHTML = "";
-    for (const s of computed.computedSkills || []) {
+    const sorted = [...(computed.computedSkills || [])].sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
+    for (const s of sorted) {
       const li = document.createElement("li");
       const label = s.level != null ? `${s.name}-${s.level}` : s.name;
       const nameSpan = document.createElement("span");
@@ -708,7 +734,8 @@ function renderSheet(state, computed, data) {
   const spellsUl = document.getElementById("list-spells");
   if (spellsUl) {
     spellsUl.innerHTML = "";
-    for (const s of computed.computedSpells || []) {
+    const sorted = [...(computed.computedSpells || [])].sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { sensitivity: "base" }));
+    for (const s of sorted) {
       const li = document.createElement("li");
       const label = s.level != null ? `${s.name}-${s.level}` : s.name;
       const nameSpan = document.createElement("span");
@@ -809,7 +836,10 @@ function fillSelect(selectEl, items, includeNone = false) {
     opt.textContent = "None";
     selectEl.appendChild(opt);
   }
-  for (const item of items) {
+  const sorted = [...(items || [])].sort((a, b) =>
+    String(a.name || a.id || "").localeCompare(String(b.name || b.id || ""), undefined, { sensitivity: "base" })
+  );
+  for (const item of sorted) {
     const opt = document.createElement("option");
     opt.value = item.id;
     opt.textContent = item.name || item.id;
@@ -1104,7 +1134,10 @@ async function boot() {
         const ul = document.getElementById(elId);
         if (!ul) return;
         ul.innerHTML = "";
-        items.forEach((item, idx) => {
+        const sorted = (items || [])
+          .map((item, idx) => ({ item, idx }))
+          .sort((a, b) => labelFn(a.item).localeCompare(labelFn(b.item), undefined, { sensitivity: "base" }));
+        sorted.forEach(({ item, idx }) => {
           const li = document.createElement("li");
           const span = document.createElement("span");
           span.textContent = labelFn(item);
@@ -1124,7 +1157,10 @@ async function boot() {
         const ul = document.getElementById(elId);
         if (!ul) return;
         ul.innerHTML = "";
-        items.forEach((item, idx) => {
+        const sorted = (items || [])
+          .map((item, idx) => ({ item, idx }))
+          .sort((a, b) => labelFn(a.item).localeCompare(labelFn(b.item), undefined, { sensitivity: "base" }));
+        sorted.forEach(({ item, idx }) => {
           const li = document.createElement("li");
           const left = document.createElement("div");
           left.style.display = "flex";
@@ -1202,7 +1238,10 @@ async function boot() {
         state.spells || [],
         (s) => {
           const def = index.byId.spell.get(s.id);
-          const prereq = def ? evaluateSpellPrerequisites(def, state, index) : { met: true, missing: [] };
+          const spellCtx = getSpellContext(state, data);
+          const prereq = def
+            ? evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels })
+            : { met: true, missing: [] };
           const note = prereq.met ? "" : ` [missing: ${prereq.missing.join(", ")}]`;
           return `${def?.name || s.id} (${s.points} pts)${note}`;
         },
@@ -1381,7 +1420,8 @@ async function boot() {
       const hint = document.getElementById("pick-spell-hint");
       const def = index.byId.spell.get(sel?.value);
       if (!def || !hint) return;
-      const prereq = evaluateSpellPrerequisites(def, state, index);
+      const spellCtx = getSpellContext(state, data);
+      const prereq = evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels });
       const prereqText = (def.prerequisites && def.prerequisites.length)
         ? `Prereqs: ${def.prerequisites.join(", ")}`
         : "No prerequisites";
@@ -1397,7 +1437,8 @@ async function boot() {
       const points = Math.max(1, Number(document.getElementById("pick-spell-pts").value) || 1);
       const def = index.byId.spell.get(id);
       if (!id || !def) return;
-      const prereq = evaluateSpellPrerequisites(def, state, index);
+      const spellCtx = getSpellContext(state, data);
+      const prereq = evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels });
       if (!prereq.met) {
         if (statusEl) statusEl.textContent = `Cannot add ${def.name}: missing ${prereq.missing.join(", ")}`;
         syncSpellHint();

@@ -7,55 +7,476 @@
     "stripped": false
   },
   "items": [
-    { "id": "appearance-unattractive", "name": "Appearance: Unattractive", "costType": "fixed", "cost": -5, "countsTowardLimit": true, "page": 5 },
-    { "id": "appearance-ugly", "name": "Appearance: Ugly", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 5 },
-    { "id": "appearance-hideous", "name": "Appearance: Hideous", "costType": "fixed", "cost": -20, "countsTowardLimit": true, "page": 5 },
-    { "id": "bad-sight", "name": "Bad Sight", "costType": "tiered", "tiers": [{ "spec": "TL5+ correctable", "cost": -10 }, { "spec": "TL4- uncorrectable", "cost": -25 }], "countsTowardLimit": true, "page": 11 },
-    { "id": "bad-temper", "name": "Bad Temper", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 11 },
-    { "id": "bully", "name": "Bully", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 11 },
-    { "id": "code-of-honor", "name": "Code of Honor", "costType": "range", "minCost": -15, "maxCost": -5, "countsTowardLimit": true, "page": 11 },
-    { "id": "compulsive-behavior", "name": "Compulsive Behavior", "costType": "range", "minCost": -15, "maxCost": -5, "countsTowardLimit": true, "page": 11 },
-    { "id": "cowardice", "name": "Cowardice", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 11 },
-    { "id": "dependent", "name": "Dependent", "costType": "variable", "notes": "-6/-12/-16 scaled by importance and frequency; max 2", "countsTowardLimit": true, "page": 8 },
-    { "id": "duty", "name": "Duty", "costType": "variable", "notes": "-2/-5/-10/-15 (-20 hazardous); -5 if non-dangerous", "countsTowardLimit": true, "page": 6 },
-    { "id": "enemy", "name": "Enemy", "costType": "variable", "notes": "-5 to -40 scaled by frequency; max 2 or -60 total", "countsTowardLimit": true, "page": 9 },
-    { "id": "fat-overweight", "name": "Overweight", "costType": "fixed", "cost": -5, "countsTowardLimit": true, "page": 5 },
-    { "id": "fat", "name": "Fat", "costType": "fixed", "cost": -10, "maxHT": 15, "countsTowardLimit": true, "page": 5 },
-    { "id": "fat-extremely", "name": "Extremely Fat", "costType": "fixed", "cost": -20, "maxHT": 13, "countsTowardLimit": true, "page": 5 },
-    { "id": "gluttony", "name": "Gluttony", "costType": "fixed", "cost": -5, "countsTowardLimit": true, "page": 11 },
-    { "id": "greed", "name": "Greed", "costType": "fixed", "cost": -15, "countsTowardLimit": true, "page": 11 },
-    { "id": "hard-of-hearing", "name": "Hard of Hearing", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 11 },
-    { "id": "honesty", "name": "Honesty", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 12 },
-    { "id": "impulsiveness", "name": "Impulsiveness", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 12 },
-    { "id": "jealousy", "name": "Jealousy", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 12 },
-    { "id": "lame-crippled-leg", "name": "Lame: Crippled Leg", "costType": "fixed", "cost": -15, "countsTowardLimit": true, "page": 12 },
-    { "id": "lame-one-leg", "name": "Lame: One Leg", "costType": "fixed", "cost": -25, "countsTowardLimit": true, "page": 12 },
-    { "id": "lame-legless", "name": "Lame: Legless / Paraplegic", "costType": "fixed", "cost": -35, "countsTowardLimit": true, "page": 12 },
-    { "id": "laziness", "name": "Laziness", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 12 },
-    { "id": "literacy-semi", "name": "Semi-literacy", "costType": "variable", "notes": "-5/0/5 depending on campaign norm", "countsTowardLimit": true, "page": 10 },
-    { "id": "literacy-illiterate", "name": "Illiteracy", "costType": "variable", "notes": "-10/-5/0 depending on campaign norm", "countsTowardLimit": true, "page": 10 },
-    { "id": "miserliness", "name": "Miserliness", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 12 },
-    { "id": "odious-personal-habits", "name": "Odious Personal Habits", "costType": "tiered", "tiers": [{ "level": 1, "cost": -5 }, { "level": 2, "cost": -10 }, { "level": 3, "cost": -15 }], "countsTowardLimit": true, "page": 5 },
-    { "id": "one-arm", "name": "One Arm", "costType": "fixed", "cost": -20, "countsTowardLimit": true, "page": 12 },
-    { "id": "one-eye", "name": "One Eye", "costType": "fixed", "cost": -15, "countsTowardLimit": true, "page": 12 },
-    { "id": "overconfidence", "name": "Overconfidence", "costType": "fixed", "cost": -10, "countsTowardLimit": true, "page": 12 },
-    { "id": "pacifism", "name": "Pacifism", "costType": "fixed", "cost": -15, "countsTowardLimit": true, "page": 12 },
-    { "id": "phobias", "name": "Phobias", "costType": "variable", "notes": "Varies by commonness (-5 to -15+)", "countsTowardLimit": true, "page": 12 },
-    { "id": "primitive", "name": "Primitive", "costType": "per_level", "costPerLevel": -5, "countsTowardLimit": true, "page": 13 },
-    { "id": "pyromania", "name": "Pyromania", "costType": "fixed", "cost": -5, "countsTowardLimit": true, "page": 13 },
-    { "id": "reputation-bad", "name": "Reputation (Negative)", "costType": "variable", "notes": "-5/level up to -4, modified by affected class and frequency", "countsTowardLimit": true, "page": 6 },
-    { "id": "sense-of-duty", "name": "Sense of Duty", "costType": "tiered", "tiers": [{ "level": 1, "cost": -5 }, { "level": 2, "cost": -10 }, { "level": 3, "cost": -15 }, { "level": 4, "cost": -20 }], "countsTowardLimit": true, "page": 13 },
-    { "id": "skinny", "name": "Skinny", "costType": "fixed", "cost": -5, "maxHT": 14, "countsTowardLimit": true, "page": 5 },
-    { "id": "social-stigma", "name": "Social Stigma", "costType": "tiered", "tiers": [{ "level": 1, "cost": -5 }, { "level": 2, "cost": -10 }, { "level": 3, "cost": -15 }, { "level": 4, "cost": -20 }], "countsTowardLimit": true, "page": 6 },
-    { "id": "status-negative", "name": "Status (Negative)", "costType": "per_level", "costPerLevel": -5, "maxLevel": 4, "countsTowardLimit": true, "page": 7 },
-    { "id": "stubbornness", "name": "Stubbornness", "costType": "fixed", "cost": -5, "countsTowardLimit": true, "page": 13 },
-    { "id": "truthfulness", "name": "Truthfulness", "costType": "fixed", "cost": -5, "countsTowardLimit": true, "page": 13 },
-    { "id": "vow", "name": "Vow", "costType": "range", "minCost": -15, "maxCost": -1, "countsTowardLimit": true, "page": 13 },
-    { "id": "weak-will", "name": "Weak Will", "costType": "per_level", "costPerLevel": -8, "excludes": ["strong-will"], "countsTowardLimit": true, "page": 13 },
-    { "id": "wealth-dead-broke", "name": "Wealth: Dead Broke", "costType": "fixed", "cost": -25, "multiplier": 0, "countsTowardLimit": true, "page": 8 },
-    { "id": "wealth-poor", "name": "Wealth: Poor", "costType": "fixed", "cost": -15, "multiplier": 0.2, "countsTowardLimit": true, "page": 8 },
-    { "id": "wealth-struggling", "name": "Wealth: Struggling", "costType": "fixed", "cost": -10, "multiplier": 0.5, "countsTowardLimit": true, "page": 8 },
-    { "id": "youth", "name": "Youth", "costType": "range", "minCost": -6, "maxCost": -2, "countsTowardLimit": true, "page": 13 },
-    { "id": "quirk", "name": "Quirk", "costType": "fixed", "cost": -1, "maxCount": 5, "countsTowardLimit": false, "page": 13 }
+    {
+      "id": "appearance-hideous",
+      "name": "Appearance: Hideous",
+      "costType": "fixed",
+      "cost": -20,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "appearance-ugly",
+      "name": "Appearance: Ugly",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "appearance-unattractive",
+      "name": "Appearance: Unattractive",
+      "costType": "fixed",
+      "cost": -5,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "bad-sight",
+      "name": "Bad Sight",
+      "costType": "tiered",
+      "tiers": [
+        {
+          "spec": "TL5+ correctable",
+          "cost": -10
+        },
+        {
+          "spec": "TL4- uncorrectable",
+          "cost": -25
+        }
+      ],
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "bad-temper",
+      "name": "Bad Temper",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "bully",
+      "name": "Bully",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "code-of-honor",
+      "name": "Code of Honor",
+      "costType": "range",
+      "minCost": -15,
+      "maxCost": -5,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "compulsive-behavior",
+      "name": "Compulsive Behavior",
+      "costType": "range",
+      "minCost": -15,
+      "maxCost": -5,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "cowardice",
+      "name": "Cowardice",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "dependent",
+      "name": "Dependent",
+      "costType": "variable",
+      "notes": "-6/-12/-16 scaled by importance and frequency; max 2",
+      "countsTowardLimit": true,
+      "page": 8
+    },
+    {
+      "id": "duty",
+      "name": "Duty",
+      "costType": "variable",
+      "notes": "-2/-5/-10/-15 (-20 hazardous); -5 if non-dangerous",
+      "countsTowardLimit": true,
+      "page": 6
+    },
+    {
+      "id": "enemy",
+      "name": "Enemy",
+      "costType": "variable",
+      "notes": "-5 to -40 scaled by frequency; max 2 or -60 total",
+      "countsTowardLimit": true,
+      "page": 9
+    },
+    {
+      "id": "fat-extremely",
+      "name": "Extremely Fat",
+      "costType": "fixed",
+      "cost": -20,
+      "maxHT": 13,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "fat",
+      "name": "Fat",
+      "costType": "fixed",
+      "cost": -10,
+      "maxHT": 15,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "gluttony",
+      "name": "Gluttony",
+      "costType": "fixed",
+      "cost": -5,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "greed",
+      "name": "Greed",
+      "costType": "fixed",
+      "cost": -15,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "hard-of-hearing",
+      "name": "Hard of Hearing",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 11
+    },
+    {
+      "id": "honesty",
+      "name": "Honesty",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "literacy-illiterate",
+      "name": "Illiteracy",
+      "costType": "variable",
+      "notes": "-10/-5/0 depending on campaign norm",
+      "countsTowardLimit": true,
+      "page": 10
+    },
+    {
+      "id": "impulsiveness",
+      "name": "Impulsiveness",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "jealousy",
+      "name": "Jealousy",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "lame-crippled-leg",
+      "name": "Lame: Crippled Leg",
+      "costType": "fixed",
+      "cost": -15,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "lame-legless",
+      "name": "Lame: Legless / Paraplegic",
+      "costType": "fixed",
+      "cost": -35,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "lame-one-leg",
+      "name": "Lame: One Leg",
+      "costType": "fixed",
+      "cost": -25,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "laziness",
+      "name": "Laziness",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "miserliness",
+      "name": "Miserliness",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "odious-personal-habits",
+      "name": "Odious Personal Habits",
+      "costType": "tiered",
+      "tiers": [
+        {
+          "level": 1,
+          "cost": -5
+        },
+        {
+          "level": 2,
+          "cost": -10
+        },
+        {
+          "level": 3,
+          "cost": -15
+        }
+      ],
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "one-arm",
+      "name": "One Arm",
+      "costType": "fixed",
+      "cost": -20,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "one-eye",
+      "name": "One Eye",
+      "costType": "fixed",
+      "cost": -15,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "overconfidence",
+      "name": "Overconfidence",
+      "costType": "fixed",
+      "cost": -10,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "fat-overweight",
+      "name": "Overweight",
+      "costType": "fixed",
+      "cost": -5,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "pacifism",
+      "name": "Pacifism",
+      "costType": "fixed",
+      "cost": -15,
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "phobias",
+      "name": "Phobias",
+      "costType": "variable",
+      "notes": "Varies by commonness (-5 to -15+)",
+      "countsTowardLimit": true,
+      "page": 12
+    },
+    {
+      "id": "primitive",
+      "name": "Primitive",
+      "costType": "per_level",
+      "costPerLevel": -5,
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "pyromania",
+      "name": "Pyromania",
+      "costType": "fixed",
+      "cost": -5,
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "quirk",
+      "name": "Quirk",
+      "costType": "fixed",
+      "cost": -1,
+      "maxCount": 5,
+      "countsTowardLimit": false,
+      "page": 13
+    },
+    {
+      "id": "reputation-bad",
+      "name": "Reputation (Negative)",
+      "costType": "variable",
+      "notes": "-5/level up to -4, modified by affected class and frequency",
+      "countsTowardLimit": true,
+      "page": 6
+    },
+    {
+      "id": "literacy-semi",
+      "name": "Semi-literacy",
+      "costType": "variable",
+      "notes": "-5/0/5 depending on campaign norm",
+      "countsTowardLimit": true,
+      "page": 10
+    },
+    {
+      "id": "sense-of-duty",
+      "name": "Sense of Duty",
+      "costType": "tiered",
+      "tiers": [
+        {
+          "level": 1,
+          "cost": -5
+        },
+        {
+          "level": 2,
+          "cost": -10
+        },
+        {
+          "level": 3,
+          "cost": -15
+        },
+        {
+          "level": 4,
+          "cost": -20
+        }
+      ],
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "skinny",
+      "name": "Skinny",
+      "costType": "fixed",
+      "cost": -5,
+      "maxHT": 14,
+      "countsTowardLimit": true,
+      "page": 5
+    },
+    {
+      "id": "social-stigma",
+      "name": "Social Stigma",
+      "costType": "tiered",
+      "tiers": [
+        {
+          "level": 1,
+          "cost": -5
+        },
+        {
+          "level": 2,
+          "cost": -10
+        },
+        {
+          "level": 3,
+          "cost": -15
+        },
+        {
+          "level": 4,
+          "cost": -20
+        }
+      ],
+      "countsTowardLimit": true,
+      "page": 6
+    },
+    {
+      "id": "status-negative",
+      "name": "Status (Negative)",
+      "costType": "per_level",
+      "costPerLevel": -5,
+      "maxLevel": 4,
+      "countsTowardLimit": true,
+      "page": 7
+    },
+    {
+      "id": "stubbornness",
+      "name": "Stubbornness",
+      "costType": "fixed",
+      "cost": -5,
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "truthfulness",
+      "name": "Truthfulness",
+      "costType": "fixed",
+      "cost": -5,
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "vow",
+      "name": "Vow",
+      "costType": "range",
+      "minCost": -15,
+      "maxCost": -1,
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "weak-will",
+      "name": "Weak Will",
+      "costType": "per_level",
+      "costPerLevel": -8,
+      "excludes": [
+        "strong-will"
+      ],
+      "countsTowardLimit": true,
+      "page": 13
+    },
+    {
+      "id": "wealth-dead-broke",
+      "name": "Wealth: Dead Broke",
+      "costType": "fixed",
+      "cost": -25,
+      "multiplier": 0,
+      "countsTowardLimit": true,
+      "page": 8
+    },
+    {
+      "id": "wealth-poor",
+      "name": "Wealth: Poor",
+      "costType": "fixed",
+      "cost": -15,
+      "multiplier": 0.2,
+      "countsTowardLimit": true,
+      "page": 8
+    },
+    {
+      "id": "wealth-struggling",
+      "name": "Wealth: Struggling",
+      "costType": "fixed",
+      "cost": -10,
+      "multiplier": 0.5,
+      "countsTowardLimit": true,
+      "page": 8
+    },
+    {
+      "id": "youth",
+      "name": "Youth",
+      "costType": "range",
+      "minCost": -6,
+      "maxCost": -2,
+      "countsTowardLimit": true,
+      "page": 13
+    }
   ]
 }
