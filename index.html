@@ -25,6 +25,20 @@
         </div>
       </header>
 
+      <div id="tally-bar" class="tally-bar no-print" hidden>
+        <div class="tally-group tabular">
+          <strong>Points:</strong>
+          <span id="tally-points">0 / 100</span>
+          <span id="tally-unspent" class="muted">(100 left)</span>
+        </div>
+        <div class="tally-group tabular">
+          <span id="tally-attrs">ST 10 · DX 10 · IQ 10 · HT 10</span>
+        </div>
+        <div class="tally-group">
+          <span id="tally-breakdown" class="muted tabular"></span>
+        </div>
+      </div>
+
       <div id="warnings" class="warnings no-print" hidden></div>
 
       <main class="sheet">
@@ -237,7 +251,7 @@
             <label class="field">HT <input type="number" id="edit-ht" min="1" max="50" /></label>
           </div>
           <p class="muted note-line">
-            Disadvantage cap pool includes attributes at or below the threshold defined in attributes.json[cite: 1].
+            Disadvantage cap pool includes attributes at or below the threshold defined in attributes.json.
           </p>
         </div>
 
@@ -245,17 +259,21 @@
           <h3>Advantages</h3>
           <div class="picker-row">
             <select id="pick-adv"></select>
-            <input type="number" id="pick-adv-level" min="1" max="10" value="1" class="tiny-num" />
+            <input type="number" id="pick-adv-level" min="1" max="10" value="1" class="tiny-num" title="Level" />
+            <input type="number" id="pick-adv-cost" step="1" class="tiny-num" placeholder="Cost" title="Point cost override" hidden />
             <button type="button" id="btn-add-adv">Add</button>
           </div>
+          <p id="pick-adv-hint" class="muted note-line"></p>
           <ul id="editor-list-adv" class="editor-list"></ul>
 
           <h3>Disadvantages</h3>
           <div class="picker-row">
             <select id="pick-dis"></select>
-            <input type="number" id="pick-dis-level" min="1" max="10" value="1" class="tiny-num" />
+            <input type="number" id="pick-dis-level" min="1" max="10" value="1" class="tiny-num" title="Level" />
+            <input type="number" id="pick-dis-cost" step="1" class="tiny-num" placeholder="Cost" title="Point cost override" hidden />
             <button type="button" id="btn-add-dis">Add</button>
           </div>
+          <p id="pick-dis-hint" class="muted note-line"></p>
           <ul id="editor-list-dis" class="editor-list"></ul>
 
           <h3>Quirks</h3>

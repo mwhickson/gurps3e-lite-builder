@@ -498,13 +498,17 @@ function setText(id, text) {
   if (el) el.textContent = text;
 }
 
-function renderTraitList(listId, entries, catalogMap, resolveFn, state, key) {
+function renderTraitList(listId, entries, catalogMap, resolveFn) {
   const ul = document.getElementById(listId);
   if (!ul) return;
   ul.innerHTML = "";
   for (const entry of entries) {
     const def = catalogMap.get(entry.id);
-    const levelTag = entry.level ? ` (${entry.level})` : "";
+    const showLevel =
+      entry.level != null &&
+      def?.costType !== "fixed" &&
+      typeof entry.costOverride !== "number";
+    const levelTag = showLevel ? ` (${entry.level})` : "";
     const cost = resolveFn(entry, catalogMap);
     const li = document.createElement("li");
     const nameSpan = document.createElement("span");
@@ -515,8 +519,6 @@ function renderTraitList(listId, entries, catalogMap, resolveFn, state, key) {
     li.append(nameSpan, costSpan);
     ul.appendChild(li);
   }
-  void state;
-  void key;
 }
 
 function renderSheet(state, computed, data) {
@@ -563,7 +565,7 @@ function renderSheet(state, computed, data) {
 
   setText("dmg-thr", computed.basicDamage.thrust);
   setText("dmg-sw", computed.basicDamage.swing);
-  setText("enc-summary", `${enc.name} (${enc.level}) - ${enc.totalWeight} / ${enc.maxCarry} lb`);
+  setText("enc-summary", `${enc.name} (${enc.level}) — ${enc.totalWeight} / ${enc.maxCarry} lb`);
 
   renderTraitList("list-advantages", state.advantages || [], advMap, resolveTraitCost);
   renderTraitList("list-disadvantages", state.disadvantages || [], disMap, resolveTraitCost);
@@ -593,7 +595,7 @@ function renderSheet(state, computed, data) {
       nameSpan.textContent = label;
       const ptsSpan = document.createElement("span");
       ptsSpan.className = "trait-cost tabular";
-      ptsSpan.textContent = `${s.points} pts`;
+      ptsSpan.textContent = `${s.points} ${s.points === 1 ? "pt" : "pts"}`;
       li.append(nameSpan, ptsSpan);
       skillsUl.appendChild(li);
     }
@@ -655,6 +657,17 @@ function renderSheet(state, computed, data) {
     warnEl.hidden = computed.warnings.length === 0;
     warnEl.textContent = computed.warnings.join(" | ");
   }
+
+  setText("tally-points", `${computed.summary.totalPoints} / ${computed.summary.budget}`);
+  setText("tally-unspent", `(${computed.summary.unspentPoints} left)`);
+  setText(
+    "tally-attrs",
+    `ST ${attrs.ST} · DX ${attrs.DX} · IQ ${attrs.IQ} · HT ${attrs.HT}`
+  );
+  setText(
+    "tally-breakdown",
+    `Attr ${computed.summary.attributes} | Adv ${computed.summary.advantages} | Dis ${computed.summary.disadvantages} | Quirk ${computed.summary.quirks} | Skill ${computed.summary.skills}`
+  );  
 }
 
 function fillSelect(selectEl, items, includeNone = false) {
@@ -689,6 +702,58 @@ async function boot() {
     fillSelect(document.getElementById("pick-skill"), data.skills?.items || []);
     fillSelect(document.getElementById("pick-armor"), data.equipment?.armor || [], true);
     fillSelect(document.getElementById("pick-shield"), data.equipment?.shields || [], true);
+
+    const wireTraitPicker = (selectId, levelId, costId, hintId, catalogMap) => {
+      const sel = document.getElementById(selectId);
+      const lvl = document.getElementById(levelId);
+      const cost = document.getElementById(costId);
+      const hint = document.getElementById(hintId);
+
+      const sync = () => {
+        const def = catalogMap.get(sel?.value);
+        if (!def) return;
+        const type = def.costType || "fixed";
+        const isLeveled = type === "per_level" || type === "tiered";
+        const isVariable = !["fixed", "per_level", "tiered"].includes(type);
+
+        if (lvl) lvl.hidden = !isLeveled;
+        if (cost) {
+          cost.hidden = !isVariable;
+          cost.value = "";
+        }
+        if (hint) {
+          if (type === "fixed") hint.textContent = `Fixed cost: ${def.cost ?? 0} pts`;
+          else if (type === "per_level") hint.textContent = `${def.costPerLevel ?? 0} pts per level`;
+          else if (type === "tiered") hint.textContent = "Select tier/level above";
+          else hint.textContent = "Variable cost — enter point cost manually.";
+        }
+      };
+
+      sel?.addEventListener("change", sync);
+      sync();
+    };
+
+    wireTraitPicker("pick-adv", "pick-adv-level", "pick-adv-cost", "pick-adv-hint", index.byId.advantage);
+    wireTraitPicker("pick-dis", "pick-dis-level", "pick-dis-cost", "pick-dis-hint", index.byId.disadvantage);    
+    
+    const sheetEl = document.querySelector(".sheet");
+    const tallyBar = document.getElementById("tally-bar");
+    const editBtn = document.getElementById("btn-edit-mode");
+
+    const setEditMode = (editing) => {
+      drawer.hidden = !editing;
+      if (sheetEl) sheetEl.hidden = editing;
+      if (tallyBar) tallyBar.hidden = !editing;
+      if (editBtn) editBtn.textContent = editing ? "View Sheet" : "Edit Character";
+      if (editing) syncInputsFromState();
+    };
+
+    document.getElementById("btn-edit-mode")?.addEventListener("click", () => {
+      setEditMode(drawer.hidden);
+    });
+    document.getElementById("btn-close-editor")?.addEventListener("click", () => {
+      setEditMode(false);
+    });
 
     const weaponCatSel = document.getElementById("pick-weapon-cat");
     const weaponSel = document.getElementById("pick-weapon");
@@ -742,13 +807,13 @@ async function boot() {
       bindList(
         "editor-list-adv",
         state.advantages,
-        (i) => `${index.byId.advantage.get(i.id)?.name || i.id} (lvl ${i.level ?? 1})`,
+        (i) => `${index.byId.advantage.get(i.id)?.name || i.id} (${resolveTraitCost(i, index.byId.advantage)} pts)`,
         (idx) => state.advantages.splice(idx, 1)
       );
       bindList(
         "editor-list-dis",
         state.disadvantages,
-        (i) => `${index.byId.disadvantage.get(i.id)?.name || i.id} (lvl ${i.level ?? 1})`,
+        (i) => `${index.byId.disadvantage.get(i.id)?.name || i.id} (${resolveTraitCost(i, index.byId.disadvantage)} pts)`,
         (idx) => state.disadvantages.splice(idx, 1)
       );
       bindList(
@@ -808,14 +873,6 @@ async function boot() {
     };
 
     // Drawer & tab controls
-    document.getElementById("btn-edit-mode")?.addEventListener("click", () => {
-      syncInputsFromState();
-      drawer.hidden = !drawer.hidden;
-    });
-    document.getElementById("btn-close-editor")?.addEventListener("click", () => {
-      drawer.hidden = true;
-    });
-
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -851,21 +908,29 @@ async function boot() {
     }
 
     // Trait / skill / equipment adders
-    document.getElementById("btn-add-adv")?.addEventListener("click", () => {
-      const id = document.getElementById("pick-adv").value;
-      const level = Math.max(1, Number(document.getElementById("pick-adv-level").value) || 1);
-      if (id) {
-        state.advantages.push({ id, level });
-        refresh();
+    const addTrait = (selectId, levelId, costId, targetList, catalogMap) => {
+      const id = document.getElementById(selectId).value;
+      const def = catalogMap.get(id);
+      if (!id || !def) return;
+
+      const entry = { id };
+      const lvlEl = document.getElementById(levelId);
+      const costEl = document.getElementById(costId);
+      if (lvlEl && !lvlEl.hidden) {
+        entry.level = Math.max(1, Number(lvlEl.value) || 1);
       }
+      if (costEl && !costEl.hidden && costEl.value !== "") {
+        entry.costOverride = Number(costEl.value);
+      }
+      targetList.push(entry);
+      refresh();
+    };
+
+    document.getElementById("btn-add-adv")?.addEventListener("click", () => {
+      addTrait("pick-adv", "pick-adv-level", "pick-adv-cost", state.advantages, index.byId.advantage);
     });
     document.getElementById("btn-add-dis")?.addEventListener("click", () => {
-      const id = document.getElementById("pick-dis").value;
-      const level = Math.max(1, Number(document.getElementById("pick-dis-level").value) || 1);
-      if (id) {
-        state.disadvantages.push({ id, level });
-        refresh();
-      }
+      addTrait("pick-dis", "pick-dis-level", "pick-dis-cost", state.disadvantages, index.byId.disadvantage);
     });
     document.getElementById("btn-add-quirk")?.addEventListener("click", () => {
       const input = document.getElementById("input-quirk");
