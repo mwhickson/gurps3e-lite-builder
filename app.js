@@ -1,3 +1,18 @@
+import { 
+  calcDutyCost,
+  calcFrequencyCost,
+  calcReputationCost,
+  checkTraitEligibility,
+  createCatalogIndex,
+  evaluateSpellPrerequisites,
+  filterCatalog,
+  getMageryLevel,
+  getSkillTlBonus,
+} from "./pickers.js";
+
+import { evaluateWeaponModifiers, evaluateArmorFlags } from "./combat.js";
+import { downloadCharacterJSON, readUploadedFileText } from "./io.js";
+
 const STORAGE_KEY = "gurps3e_lite_character_v1";
 
 const DEFAULT_CHARACTER = {
@@ -242,6 +257,7 @@ export function computeCharacter(charState, data) {
   const shieldList = data.equipment?.shields || [];
   const armor = armorList.find((a) => a.id === charState.equipment?.armorId) || null;
   const shield = shieldList.find((s) => s.id === charState.equipment?.shieldId) || null;
+  const armorFlags = evaluateArmorFlags(armor);
 
   let gearWeight = (armor?.weight ?? 0) + (shield?.weight ?? 0);
   let gearCost = (armor?.cost ?? 0) + (shield?.cost ?? 0);
@@ -266,6 +282,8 @@ export function computeCharacter(charState, data) {
 
     const skillMatch = computedSkills.find((s) => s.id === def.skillId);
     const skillLevel = skillMatch?.level ?? null;
+
+    const mods = evaluateWeaponModifiers(def, attrs, charState.equipment?.shieldId);
 
     let parry = null;
     if (wEntry.category === "melee" && skillLevel !== null) {
@@ -301,7 +319,9 @@ export function computeCharacter(charState, data) {
       name: def.name,
       skillLevel,
       parry,
-      attackLines
+      attackLines,
+      hitPenalty: mods.hitPenalty,
+      combatNotes: mods.notes
     };
   });
 
@@ -421,7 +441,8 @@ export function computeCharacter(charState, data) {
       passiveDefenseArmor,
       passiveDefenseShield,
       passiveDefenseTotal,
-      damageResistanceTotal
+      damageResistanceTotal,
+      armorFlags
     },
     economy: {
       startingWealth,
@@ -522,7 +543,20 @@ async function boot() {
         state = importCharacterJSON(text);
         return refresh();
       },
-      compute: () => computeCharacter(state, data)
+      compute: () => computeCharacter(state, data),
+      calcDutyCost: calcDutyCost,
+      calcFrequencyCost: calcFrequencyCost,
+      calcReputationCost: calcReputationCost,
+      checkTraitEligibility: checkTraitEligibility,
+      createCatalogIndex: createCatalogIndex,
+      evaluateSpellPrerequisites: evaluateSpellPrerequisites,
+      filterCatalog: filterCatalog,
+      getMageryLevel: getMageryLevel,
+      getSkillTlBonus: getSkillTlBonus,
+      evaluateWeaponModifiers: evaluateWeaponModifiers, 
+      evaluateArmorFlags: evaluateArmorFlags,
+      downloadCharacterJSON: downloadCharacterJSON, 
+      readUploadedFileText: readUploadedFileText,
     };
 
     refresh();

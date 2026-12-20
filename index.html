@@ -3,19 +3,206 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GURPS 3e Lite Character Builder (Phase 2 Stub)</title>
+    <title>GURPS 3e Lite Character Sheet</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main id="app">
-      <h1>GURPS 3e Lite Character Builder</h1>
-      <p id="status">Loading data...</p>
-      <pre id="summary"></pre>
-      <footer id="attribution">
-        Personal, non-commercial fan utility. GURPS is a registered trademark of
-        Steve Jackson Games Incorporated.
-      </footer>
-    </main>
+    <div id="app" class="page">
+      <header class="toolbar no-print">
+        <div class="toolbar-title">
+          <strong>GURPS 3e Lite Builder</strong>
+          <span id="status" class="muted">Loading data...</span>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="btn-edit-mode">Edit Character</button>
+          <button type="button" id="btn-export">Export JSON</button>
+          <label class="button-like">
+            Import JSON
+            <input type="file" id="input-import" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" id="btn-print">Print / PDF</button>
+          <button type="button" id="btn-reset" class="danger">Reset</button>
+        </div>
+      </header>
+
+      <div id="warnings" class="warnings no-print" hidden></div>
+
+      <main class="sheet">
+        <!-- Header: Portrait + Identity -->
+        <section class="sheet-header">
+          <div class="portrait-box" id="portrait-box">
+            <span class="portrait-placeholder">Portrait</span>
+          </div>
+          <div class="identity">
+            <div class="identity-top">
+              <h1 id="char-name">Unnamed Character</h1>
+              <div class="identity-meta tabular">
+                <span id="char-tl">TL 3</span>
+                <span id="char-age">Age 25</span>
+              </div>
+            </div>
+            <p id="char-player" class="subtitle muted"></p>
+            <p id="char-appearance" class="appearance"></p>
+          </div>
+        </section>
+
+        <!-- Core Stats Grid (mirrors Conan mockup) -->
+        <section class="stats-grid tabular">
+          <div class="stats-col">
+            <div class="stat-row">
+              <span class="label">ST</span>
+              <span class="value" id="stat-st">10</span>
+              <span class="cost" id="cost-st">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">DX</span>
+              <span class="value" id="stat-dx">10</span>
+              <span class="cost" id="cost-dx">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">IQ</span>
+              <span class="value" id="stat-iq">10</span>
+              <span class="cost" id="cost-iq">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">HT</span>
+              <span class="value" id="stat-ht">10</span>
+              <span class="cost" id="cost-ht">0</span>
+            </div>
+          </div>
+
+          <div class="stats-col">
+            <div class="stat-row">
+              <span class="label">FP</span>
+              <span class="value" id="stat-fp">10</span>
+            </div>
+            <div class="stat-row spacer"></div>
+            <div class="stat-row spacer"></div>
+            <div class="stat-row">
+              <span class="label">HP</span>
+              <span class="value" id="stat-hp">10</span>
+            </div>
+          </div>
+
+          <div class="stats-col">
+            <div class="stat-row">
+              <span class="label">Speed</span>
+              <span class="value" id="stat-speed">5</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">Move</span>
+              <span class="value" id="stat-move">5</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">DR</span>
+              <span class="value" id="stat-dr">0</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">PD</span>
+              <span class="value" id="stat-pd">0</span>
+            </div>
+          </div>
+
+          <div class="stats-col">
+            <div class="stat-row">
+              <span class="label">Dodge</span>
+              <span class="value" id="stat-dodge">5</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">Parry</span>
+              <span class="value" id="stat-parry">-</span>
+            </div>
+            <div class="stat-row">
+              <span class="label">Block</span>
+              <span class="value" id="stat-block">-</span>
+            </div>
+            <div class="stat-row total-row">
+              <span class="label">Points</span>
+              <span class="value" id="stat-points">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Damage & Encumbrance Strip -->
+        <section class="damage-strip tabular">
+          <div class="strip-group">
+            <strong>Damage</strong>
+            <span>Thrust (thr): <span id="dmg-thr">1d-2</span></span>
+            <span>Swing (sw): <span id="dmg-sw">1d</span></span>
+          </div>
+          <div class="strip-group">
+            <strong>Encumbrance</strong>
+            <span id="enc-summary">None (0) — 0 / 200 lb</span>
+          </div>
+        </section>
+
+        <!-- Advantages -->
+        <section class="sheet-section">
+          <div class="section-head">
+            <h2>Advantages</h2>
+            <span class="section-total tabular" id="total-advantages">0</span>
+          </div>
+          <ul id="list-advantages" class="multi-col cols-3 trait-list"></ul>
+        </section>
+
+        <!-- Disadvantages -->
+        <section class="sheet-section">
+          <div class="section-head">
+            <h2>Disadvantages</h2>
+            <span class="section-total tabular" id="total-disadvantages">0</span>
+          </div>
+          <ul id="list-disadvantages" class="multi-col cols-3 trait-list"></ul>
+        </section>
+
+        <!-- Quirks -->
+        <section class="sheet-section">
+          <div class="section-head">
+            <h2>Quirks</h2>
+            <span class="section-total tabular" id="total-quirks">0</span>
+          </div>
+          <ul id="list-quirks" class="multi-col cols-2 trait-list"></ul>
+        </section>
+
+        <!-- Skills -->
+        <section class="sheet-section">
+          <div class="section-head">
+            <h2>Skills</h2>
+            <span class="section-total tabular" id="total-skills">0</span>
+          </div>
+          <ul id="list-skills" class="multi-col cols-3 trait-list"></ul>
+        </section>
+
+        <!-- Possessions & Weapons -->
+        <section class="sheet-section">
+          <div class="section-head">
+            <h2>Possessions</h2>
+            <span class="section-total tabular" id="total-wealth">$0 left</span>
+          </div>
+          <div id="armor-notes" class="muted note-line"></div>
+          <ul id="list-possessions" class="possessions-list"></ul>
+        </section>
+
+        <!-- Story (hidden when empty in print) -->
+        <section class="sheet-section" id="section-story">
+          <div class="section-head">
+            <h2>Character Story</h2>
+          </div>
+          <p id="char-story" class="story-text"></p>
+        </section>
+
+        <footer id="attribution" class="attribution">
+          Personal, non-commercial fan utility. GURPS is a registered trademark of
+          Steve Jackson Games Incorporated.
+        </footer>
+      </main>
+
+      <!-- Collapsible Debug / Stub Output -->
+      <details class="debug-panel no-print">
+        <summary>Engine Debug JSON</summary>
+        <pre id="summary"></pre>
+      </details>
+    </div>
+
     <script type="module" src="app.js"></script>
   </body>
 </html>
