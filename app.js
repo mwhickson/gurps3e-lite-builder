@@ -95,6 +95,26 @@ export function damageForST(st, attrData) {
   return last ? { thrust: last.thrust, swing: last.swing } : { thrust: "1d-2", swing: "1d" };
 }
 
+export function clampTraitLevel(def, level) {
+  if (!def) return Math.max(1, Number(level ?? 1) || 1);
+  let n = Math.max(1, Number(level ?? 1) || 1);
+  if (def.costType === "per_level" && typeof def.maxLevel === "number") {
+    n = Math.min(n, def.maxLevel);
+  }
+  if (def.costType === "tiered" && Array.isArray(def.tiers) && def.tiers.length) {
+    const levels = def.tiers.map((t) => Number(t.level) || 1).sort((a, b) => a - b);
+    const max = levels[levels.length - 1];
+    if (n > max) n = max;
+    // Snap to nearest defined tier at or below n (prevents invalid tier fallback)
+    let snapped = levels[0];
+    for (const lv of levels) {
+      if (lv <= n) snapped = lv;
+    }
+    n = snapped;
+  }
+  return n;
+}
+
 export function resolveTraitCost(entry, catalogById) {
   if (typeof entry.costOverride === "number") return entry.costOverride;
   const def = catalogById.get(entry.id);
@@ -102,11 +122,18 @@ export function resolveTraitCost(entry, catalogById) {
 
   if (def.costType === "fixed") return Number(def.cost ?? 0);
   if (def.costType === "per_level") {
-    return Number(def.costPerLevel ?? 0) * Number(entry.level ?? 1);
+    const level = clampTraitLevel(def, entry.level ?? 1);
+    return Number(def.costPerLevel ?? 0) * level;
   }
   if (def.costType === "tiered" && Array.isArray(def.tiers)) {
-    const match = def.tiers.find((t) => t.level === (entry.level ?? 1));
-    return match ? Number(match.cost) : Number(def.tiers[0]?.cost ?? 0);
+    const level = clampTraitLevel(def, entry.level ?? 1);
+    const match = def.tiers.find((t) => Number(t.level) === level);
+    if (match) return Number(match.cost ?? 0);
+    // Should not happen after clamp, but never undercharge.
+    const sorted = [...def.tiers].sort((a,b)=> (Number(a.level)||1)-(Number(b.level)||1));
+    let chosen = sorted[0];
+    for (const t of sorted) { if ((Number(t.level)||1) <= level) chosen = t; }
+    return Number(chosen?.cost ?? 0);
   }
   return 0;
 }
@@ -481,6 +508,12 @@ export function computeCharacter(charState, data) {
   if (encumbrance.level >= 2) {
     warnings.push(`Encumbrance is ${encumbrance.name} (${gearWeight.toFixed(2)} / ${attrs.ST * 20} lb).`);
   }
+  if (gearWeight > attrs.ST * 30) {
+    warnings.push(`Over maximum carry (${gearWeight.toFixed(2)} / ${attrs.ST * 30} lb absolute max).`);
+  }
+  if (data.isStripped) {
+    warnings.push("Stripped data pack in use: some names/stats may be placeholders; totals are computed from loaded data.");
+  }
   if (computedSkills.some((s) => s.level == null && s.points > 0)) {
     warnings.push("One or more skills have points but no computed level (check data/points).");
   }
@@ -547,7 +580,7 @@ export function saveCharacter(state) {
   }
 }
 
-function normalizeStateShape(parsed) {
+function normalizeStateShape(parsed, data = null) {
   const base = structuredClone(DEFAULT_CHARACTER);
   const merged = {
     ...base,
@@ -566,18 +599,18 @@ function normalizeStateShape(parsed) {
       gear: Array.isArray(parsed?.equipment?.gear) ? parsed.equipment.gear : base.equipment.gear
     }
   };
-  return normalizeTraitCostSigns(merged);
+  return data ? clampStateTraitLevels(merged, data) : normalizeTraitCostSigns(merged);
 }
 
-export function loadCharacter() {
+export function loadCharacter(data = null) {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) return { state: structuredClone(DEFAULT_CHARACTER), error: null };
+  if (!raw) return { state: normalizeStateShape(structuredClone(DEFAULT_CHARACTER), data), error: null };
   try {
     const parsed = JSON.parse(raw);
-    return { state: normalizeStateShape(parsed), error: null };
+    return { state: normalizeStateShape(parsed, data), error: null };
   } catch (err) {
     return {
-      state: structuredClone(DEFAULT_CHARACTER),
+      state: normalizeStateShape(structuredClone(DEFAULT_CHARACTER), data),
       error: `Saved character data was invalid and could not be loaded (${err?.message || err}). Started fresh.`
     };
   }
@@ -587,27 +620,45 @@ export function exportCharacterJSON(state) {
   return JSON.stringify(state, null, 2);
 }
 
-function normalizeTraitCostSigns(state) {
+function normalizeTraitCostSigns(state, catalog = null) {
   // Advantages cost points (positive); disadvantages refund points (negative).
+  const advMap = catalog?.advantagesById || null;
+  const disMap = catalog?.disadvantagesById || null;
   for (const a of state.advantages || []) {
     if (typeof a.costOverride === "number" && Number.isFinite(a.costOverride)) {
       a.costOverride = Math.abs(a.costOverride);
+    }
+    if (a.level != null) {
+      const def = advMap?.get(a.id) || null;
+      a.level = clampTraitLevel(def, a.level);
     }
   }
   for (const d of state.disadvantages || []) {
     if (typeof d.costOverride === "number" && Number.isFinite(d.costOverride)) {
       d.costOverride = -Math.abs(d.costOverride);
     }
+    if (d.level != null) {
+      const def = disMap?.get(d.id) || null;
+      d.level = clampTraitLevel(def, d.level);
+    }
   }
   return state;
 }
 
-export function importCharacterJSON(jsonText) {
+function clampStateTraitLevels(state, data) {
+  const catalog = {
+    advantagesById: new Map((data.advantages?.items || []).map((i) => [i.id, i])),
+    disadvantagesById: new Map((data.disadvantages?.items || []).map((i) => [i.id, i]))
+  };
+  return normalizeTraitCostSigns(state, catalog);
+}
+
+export function importCharacterJSON(jsonText, data = null) {
   const parsed = JSON.parse(jsonText);
   if (!parsed || typeof parsed !== "object" || !parsed.attributes) {
     throw new Error("Invalid character JSON payload.");
   }
-  return normalizeStateShape(parsed);
+  return normalizeStateShape(parsed, data);
 }
 
 function setText(id, text) {
@@ -922,7 +973,7 @@ async function boot() {
   try {
     const data = await loadDataPack("./data");
     const index = createCatalogIndex(data);
-    const loaded = loadCharacter();
+    const loaded = loadCharacter(data);
     let state = loaded.state;
     let startupMessage = loaded.error;
 
@@ -1025,7 +1076,16 @@ async function boot() {
         const isLeveled = type === "per_level" || type === "tiered";
         const isVariable = !["fixed", "per_level", "tiered"].includes(type);
 
-        if (lvl) lvl.hidden = !isLeveled;
+        if (lvl) {
+          lvl.hidden = !isLeveled;
+          if (isLeveled) {
+            lvl.min = "1";
+            if (def.costType === "per_level" && typeof def.maxLevel === "number") lvl.max = String(def.maxLevel);
+            else if (def.costType === "tiered" && Array.isArray(def.tiers) && def.tiers.length) lvl.max = String(Math.max(...def.tiers.map((t)=>Number(t.level)||1)));
+            else lvl.removeAttribute("max");
+            lvl.value = String(clampTraitLevel(def, Number(lvl.value) || 1));
+          }
+        }
         if (cost) {
           // hide manual cost when we have a calculator for this specific variable trait
           const hasCalc = ["duty", "reputation", "reputation-bad", "ally", "patron", "dependent", "enemy"].includes(def.id) || /frequency/i.test(def.notes || "");
@@ -1055,6 +1115,13 @@ async function boot() {
       };
 
       sel?.addEventListener("change", sync);
+      lvl?.addEventListener("change", () => {
+        const def = catalogMap.get(sel?.value);
+        if (!def) return;
+        if ((def.costType === "per_level" || def.costType === "tiered")) {
+          lvl.value = String(clampTraitLevel(def, Number(lvl.value) || 1));
+        }
+      });
       sync();
       return sync;
     };
@@ -1243,9 +1310,12 @@ async function boot() {
           const isLeveled = def && (def.costType === "per_level" || def.costType === "tiered");
           if (isLeveled) {
             const lvl = document.createElement("input");
-            lvl.type = "number"; lvl.min = "1"; lvl.step = "1"; lvl.value = String(item.level ?? 1);
+            lvl.type = "number"; lvl.min = "1"; lvl.step = "1";
+            if (def?.costType === "per_level" && typeof def.maxLevel === "number") lvl.max = String(def.maxLevel);
+            if (def?.costType === "tiered" && Array.isArray(def.tiers) && def.tiers.length) lvl.max = String(Math.max(...def.tiers.map((t)=>Number(t.level)||1)));
+            lvl.value = String(clampTraitLevel(def, item.level ?? 1));
             lvl.className = "tiny-num"; lvl.title = "Level";
-            lvl.addEventListener("change", () => { item.level = Math.max(1, Number(lvl.value) || 1); refresh(); });
+            lvl.addEventListener("change", () => { item.level = clampTraitLevel(def, Number(lvl.value) || 1); refresh(); });
             left.appendChild(lvl);
           }
 
@@ -1320,11 +1390,49 @@ async function boot() {
             pts.value = String(item.points ?? 1);
             pts.className = "tiny-num";
             pts.title = "Points";
+
+            const delta = document.createElement("span");
+            delta.className = "muted";
+            delta.style.fontSize = "0.78rem";
+
+            const updateDelta = () => {
+              if (!def) { delta.textContent = ""; return; }
+              const curPts = Math.max(0, Number(item.points ?? 0) || 0);
+              const step = def.type === "mental" ? 1 : 0.5;
+              const nextPts = +(curPts + step).toFixed(2);
+              const attrKey = def.baseAttribute;
+              const attrScore = Number(state.attributes[attrKey] ?? 10);
+              const curLvl = skillLevelFromPoints(def, attrScore, curPts, data.skills);
+              const nextLvl = skillLevelFromPoints(def, attrScore, nextPts, data.skills);
+              const curLabel = curLvl.level != null ? `${curLvl.level}` : "—";
+              const nextLabel = nextLvl.level != null ? `${nextLvl.level}` : "—";
+              const unspent = (lastComputed?.summary?.unspentPoints ?? computeCharacter(state, data).summary.unspentPoints);
+              delta.textContent = `lvl ${curLabel}→${nextLabel} for +${step}pt (unspent ${unspent - step})`;
+            };
+
             pts.addEventListener("change", () => {
               item.points = Math.max(0, Number(pts.value) || 0);
               refresh();
             });
             left.appendChild(pts);
+
+            const minus = document.createElement("button");
+            minus.type = "button"; minus.className = "stepper-btn"; minus.textContent = "-";
+            minus.addEventListener("click", () => {
+              const step = def?.type === "mental" ? 1 : 0.5;
+              item.points = Math.max(0, +(Number(item.points ?? 0) - step).toFixed(2));
+              refresh();
+            });
+            left.appendChild(minus);
+
+            const plus = document.createElement("button");
+            plus.type = "button"; plus.className = "stepper-btn"; plus.textContent = "+";
+            plus.addEventListener("click", () => {
+              const step = def?.type === "mental" ? 1 : 0.5;
+              item.points = +(Number(item.points ?? 0) + step).toFixed(2);
+              refresh();
+            });
+            left.appendChild(plus);
 
             const spec = document.createElement("input");
             spec.type = "text";
@@ -1354,6 +1462,9 @@ async function boot() {
               });
               left.appendChild(tl);
             }
+
+            updateDelta();
+            left.appendChild(delta);
 
             const btn = document.createElement("button");
             btn.type = "button";
@@ -1394,13 +1505,34 @@ async function boot() {
             pts.addEventListener("change", () => { item.points = Math.max(1, Number(pts.value) || 1); refresh(); });
             left.appendChild(pts);
 
+            const minus = document.createElement("button");
+            minus.type = "button"; minus.className = "stepper-btn"; minus.textContent = "-";
+            minus.addEventListener("click", () => { item.points = Math.max(1, (Number(item.points ?? 1) || 1) - 1); refresh(); });
+            left.appendChild(minus);
+            const plus = document.createElement("button");
+            plus.type = "button"; plus.className = "stepper-btn"; plus.textContent = "+";
+            plus.addEventListener("click", () => { item.points = (Number(item.points ?? 1) || 1) + 1; refresh(); });
+            left.appendChild(plus);
+
             const spellCtx = getSpellContext(state, data);
             const prereq = def ? evaluateSpellPrerequisites(def, state, index, { spellLevels: spellCtx.spellLevels }) : { met: true, missing: [] };
-            const meta = document.createElement("span");
-            meta.className = "muted";
-            meta.style.fontSize = "0.78rem";
-            meta.textContent = prereq.met ? "" : `Missing: ${prereq.missing.join(", ")}`;
-            left.appendChild(meta);
+            const delta = document.createElement("span");
+            delta.className = "muted";
+            delta.style.fontSize = "0.78rem";
+            if (def) {
+              const curPts = Math.max(1, Number(item.points ?? 1) || 1);
+              const attrScore = Number(state.attributes.IQ ?? 10) + getMageryLevel(state, index);
+              const curLvl = skillLevelFromPoints(def, attrScore, curPts, data.skills);
+              const nextLvl = skillLevelFromPoints(def, attrScore, curPts + 1, data.skills);
+              const curLabel = curLvl.level != null ? `${curLvl.level}` : "—";
+              const nextLabel = nextLvl.level != null ? `${nextLvl.level}` : "—";
+              const unspent = (lastComputed?.summary?.unspentPoints ?? computeCharacter(state, data).summary.unspentPoints);
+              const prereqText = prereq.met ? "" : ` Missing: ${prereq.missing.join(", ")}`;
+              delta.textContent = `lvl ${curLabel}→${nextLabel} for +1pt (unspent ${unspent - 1}).${prereqText}`;
+            } else {
+              delta.textContent = prereq.met ? "" : `Missing: ${prereq.missing.join(", ")}`;
+            }
+            left.appendChild(delta);
 
             const btn = document.createElement("button");
             btn.type = "button"; btn.textContent = "Remove";
@@ -1468,18 +1600,103 @@ async function boot() {
           }
         }
       }
-      bindEditableList(
-        "editor-list-gear",
-        state.equipment.gear,
-        (g) => `${g.name} ($${g.cost ?? 0}, ${g.weight ?? 0} lb)`,
-        (idx, val) => { state.equipment.gear[idx].notes = val; },
-        (idx) => state.equipment.gear.splice(idx, 1)
-      );
+      {
+        const ul = document.getElementById("editor-list-gear");
+        if (ul) {
+          ul.innerHTML = "";
+          const rows = (state.equipment.gear || [])
+            .map((item, idx) => ({ item, idx, name: item.name || "" }))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+          for (const { item, idx } of rows) {
+            const li = document.createElement("li");
+            const left = document.createElement("div");
+            left.style.display = "flex";
+            left.style.flexWrap = "wrap";
+            left.style.gap = "0.35rem";
+            left.style.alignItems = "center";
+
+            const name = document.createElement("input");
+            name.type = "text"; name.value = item.name || ""; name.placeholder = "Item name";
+            name.style.width = "10rem"; name.style.font = "inherit"; name.style.fontSize = "0.82rem"; name.style.padding = "0.2rem 0.35rem";
+            name.addEventListener("change", () => { item.name = name.value.trim(); refresh(); });
+            left.appendChild(name);
+
+            const cost = document.createElement("input");
+            cost.type = "number"; cost.step = "0.01"; cost.min = "0"; cost.value = String(item.cost ?? 0);
+            cost.className = "tiny-num"; cost.title = "Cost";
+            cost.addEventListener("change", () => { item.cost = Math.max(0, Number(cost.value) || 0); refresh(); });
+            left.appendChild(cost);
+
+            const wt = document.createElement("input");
+            wt.type = "number"; wt.step = "0.01"; wt.min = "0"; wt.value = String(item.weight ?? 0);
+            wt.className = "tiny-num"; wt.title = "Weight (lb)";
+            wt.addEventListener("change", () => { item.weight = Math.max(0, Number(wt.value) || 0); refresh(); });
+            left.appendChild(wt);
+
+            const qty = document.createElement("input");
+            qty.type = "number"; qty.min = "1"; qty.step = "1"; qty.value = String(item.qty ?? 1);
+            qty.className = "tiny-num"; qty.title = "Qty";
+            qty.addEventListener("change", () => { item.qty = Math.max(1, Number(qty.value) || 1); refresh(); });
+            left.appendChild(qty);
+
+            const note = document.createElement("input");
+            note.type = "text"; note.placeholder = "notes"; note.value = item.notes || "";
+            note.style.width = "9rem"; note.style.font = "inherit"; note.style.fontSize = "0.8rem"; note.style.padding = "0.2rem 0.35rem";
+            note.addEventListener("change", () => { item.notes = note.value; refresh(); });
+            left.appendChild(note);
+
+            const btn = document.createElement("button");
+            btn.type = "button"; btn.textContent = "Remove";
+            btn.addEventListener("click", () => { state.equipment.gear.splice(idx, 1); refresh(); });
+            li.append(left, btn);
+            ul.appendChild(li);
+          }
+        }
+      }
+    };
+
+    let lastComputed = null;
+
+    const updateAttrDeltas = (computed) => {
+      const current = computed || lastComputed || computeCharacter(state, data);
+      const unspent = current.summary.unspentPoints;
+      for (const stat of ["ST", "DX", "IQ", "HT"]) {
+        const cur = Number(state.attributes[stat] ?? 10);
+        const inputEl = document.getElementById(`edit-${stat.toLowerCase()}`);
+        if (inputEl && document.activeElement !== inputEl) {
+          inputEl.value = String(cur);
+        }
+        const up = Math.min(50, cur + 1);
+        const down = Math.max(1, cur - 1);
+        const curCost = attributeCost(cur, data.attributes || {});
+        const upDelta = attributeCost(up, data.attributes || {}) - curCost;
+        const downDelta = attributeCost(down, data.attributes || {}) - curCost;
+        // max affordable levels up from current
+        let maxAff = 0;
+        let sim = cur;
+        let remain = unspent;
+        while (sim < 50) {
+          const d = attributeCost(sim + 1, data.attributes || {}) - attributeCost(sim, data.attributes || {});
+          if (remain - d < 0) break;
+          remain -= d;
+          sim += 1;
+          maxAff += 1;
+        }
+        const el = document.getElementById(`delta-${stat.toLowerCase()}`);
+        if (el) {
+          const upAfter = unspent - upDelta;
+          const downAfter = unspent - downDelta;
+          el.textContent = `${cur}→${up}: ${upDelta >= 0 ? "+" : ""}${upDelta} pts (unspent ${upAfter}) | ${cur}→${down}: ${downDelta} pts (unspent ${downAfter}) | max +${maxAff}`;
+        }
+      }
     };
 
     const refresh = (statusMessage) => {
+      state = clampStateTraitLevels(state, data);
       const saveResult = saveCharacter(state);
       const computed = computeCharacter(state, data);
+      lastComputed = computed;
+      window.__gurpsLastComputed = computed;
       if (statusEl) {
         if (!saveResult.ok) {
           statusEl.textContent = saveResult.message;
@@ -1494,6 +1711,7 @@ async function boot() {
       renderSheet(state, computed, data);
       renderEditorLists();
       syncPortraitUI(state);
+      updateAttrDeltas(computed);
       if (summaryEl) {
         summaryEl.textContent = JSON.stringify(
           {
@@ -1554,6 +1772,18 @@ async function boot() {
       });
     }
 
+    document.querySelectorAll("[data-attr-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const stat = btn.getAttribute("data-attr-step");
+        const delta = Number(btn.getAttribute("data-delta") || 0);
+        const cur = Number(state.attributes[stat] ?? 10);
+        const next = Math.max(1, Math.min(50, cur + delta));
+        if (next === cur) return;
+        state.attributes[stat] = next;
+        refresh();
+      });
+    });
+
     // Trait / skill / equipment adders
     const addTrait = (selectId, levelId, costId, targetList, catalogMap, kind) => {
       const id = document.getElementById(selectId).value;
@@ -1572,7 +1802,7 @@ async function boot() {
       const lvlEl = document.getElementById(levelId);
       const costEl = document.getElementById(costId);
       if (lvlEl && !lvlEl.hidden) {
-        entry.level = Math.max(1, Number(lvlEl.value) || 1);
+        entry.level = clampTraitLevel(def, Number(lvlEl.value) || 1);
       }
 
       // Variable-cost calculators (helpers from pickers.js) take precedence where present.
@@ -1730,7 +1960,7 @@ async function boot() {
       if (!file) return;
       try {
         const text = await readUploadedFileText(file);
-        state = importCharacterJSON(text);
+        state = importCharacterJSON(text, data);
         syncInputsFromState();
         refresh("Character imported.");
       } catch (err) {
@@ -1761,7 +1991,7 @@ async function boot() {
       },
       exportJSON: () => exportCharacterJSON(state),
       importJSON: (text) => {
-        state = importCharacterJSON(text);
+        state = importCharacterJSON(text, data);
         syncInputsFromState();
         return refresh("Character imported.");
       },

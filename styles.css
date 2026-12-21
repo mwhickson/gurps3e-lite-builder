@@ -524,6 +524,24 @@ button.danger {
   font-size: 0.86rem;
 }
 
+.stepper-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.stepper-btn {
+  min-width: 2rem;
+  padding: 0.25rem 0.45rem;
+  font-weight: 600;
+}
+.attr-delta {
+  min-height: 1.1em;
+}
+.field-inline input[type="checkbox"] {
+  margin-right: 0.4rem;
+}
+
+
 /* Sticky point tally bar (shown while editing) */
 .tally-bar {
   position: sticky;

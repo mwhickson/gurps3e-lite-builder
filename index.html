@@ -273,11 +273,44 @@
         </div>
 
         <div id="tab-attributes" class="tab-panel" hidden>
+          <p class="muted note-line">Use +/- to buy/sell levels. Delta shows point change and unspent after.</p>
           <div class="attr-editor-grid">
-            <label class="field">ST <input type="number" id="edit-st" min="1" max="50" /></label>
-            <label class="field">DX <input type="number" id="edit-dx" min="1" max="50" /></label>
-            <label class="field">IQ <input type="number" id="edit-iq" min="1" max="50" /></label>
-            <label class="field">HT <input type="number" id="edit-ht" min="1" max="50" /></label>
+            <div class="field attr-buy">
+              <span>ST</span>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-attr-step="ST" data-delta="-1">-</button>
+                <input type="number" id="edit-st" min="1" max="50" />
+                <button type="button" class="stepper-btn" data-attr-step="ST" data-delta="1">+</button>
+              </div>
+              <span id="delta-st" class="muted note-line attr-delta"></span>
+            </div>
+            <div class="field attr-buy">
+              <span>DX</span>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-attr-step="DX" data-delta="-1">-</button>
+                <input type="number" id="edit-dx" min="1" max="50" />
+                <button type="button" class="stepper-btn" data-attr-step="DX" data-delta="1">+</button>
+              </div>
+              <span id="delta-dx" class="muted note-line attr-delta"></span>
+            </div>
+            <div class="field attr-buy">
+              <span>IQ</span>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-attr-step="IQ" data-delta="-1">-</button>
+                <input type="number" id="edit-iq" min="1" max="50" />
+                <button type="button" class="stepper-btn" data-attr-step="IQ" data-delta="1">+</button>
+              </div>
+              <span id="delta-iq" class="muted note-line attr-delta"></span>
+            </div>
+            <div class="field attr-buy">
+              <span>HT</span>
+              <div class="stepper-row">
+                <button type="button" class="stepper-btn" data-attr-step="HT" data-delta="-1">-</button>
+                <input type="number" id="edit-ht" min="1" max="50" />
+                <button type="button" class="stepper-btn" data-attr-step="HT" data-delta="1">+</button>
+              </div>
+              <span id="delta-ht" class="muted note-line attr-delta"></span>
+            </div>
           </div>
           <p class="muted note-line">
             Disadvantage cap pool includes attributes at or below the threshold defined in attributes.json.
