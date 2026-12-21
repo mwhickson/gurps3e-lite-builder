@@ -45,5 +45,6 @@ This is a personal, non-commercial fan utility.
 - GURPS is a registered trademark of Steve Jackson Games Incorporated.
 - GURPS Lite rules and abridged text are copyright Steve Jackson Games Incorporated (with GURPS Lite abridged rules credited to Sean Punch).
 - Official reference (not included in this repo): [GURPS Lite (3e) PDF](https://www.sjgames.com/gurps/lite/3e/gurpslite.pdf).
+- [GURPS Basic Set, Third Edition, Revised](https://www.amazon.ca/GURPS-Basic-Set-Third-Revised/dp/1556348266) available as "print on demand" from Amazon
 - This project is not affiliated with, sponsored by, or endorsed by Steve Jackson Games.
 - See LICENSE.md for additional project notes.
