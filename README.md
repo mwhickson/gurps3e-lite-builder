@@ -1,6 +1,6 @@
 # GURPS 3e Lite Character Builder
 
-> **AI Collaboration Notice:** This project was developed with AI assistance (Gemini). If you prefer repositories without AI-assisted code, documentation, or planning, feel free to stop here.
+> **AI Collaboration Notice:** This project was developed with AI assistance (Gemini, OpenCode). If you prefer repositories without AI-assisted code, documentation, or planning, feel free to stop here.
 
 A lightweight, data-driven character builder for **GURPS Third Edition (Lite)**, built with vanilla HTML, CSS, and JavaScript. It is designed to keep rules data cleanly separated from application logic, avoid heavy frontend dependencies, and make game data easy to inspect, swap, or strip.
 
