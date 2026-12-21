@@ -327,6 +327,12 @@
           </div>
           <div id="pick-adv-calc" class="picker-row calc-row" hidden></div>
           <p id="pick-adv-hint" class="muted note-line"></p>
+          <div class="picker-row custom-row">
+            <input type="text" id="custom-adv-name" placeholder="Custom advantage (descriptor)" />
+            <input type="number" id="custom-adv-level" min="1" step="1" class="tiny-num" placeholder="Lvl" title="Optional level" />
+            <input type="number" id="custom-adv-cost" step="1" class="tiny-num" placeholder="Pts" title="Point cost (positive)" />
+            <button type="button" id="btn-add-custom-adv">Add custom</button>
+          </div>
           <ul id="editor-list-adv" class="editor-list"></ul>
 
           <h3>Disadvantages</h3>
@@ -338,6 +344,12 @@
           </div>
           <div id="pick-dis-calc" class="picker-row calc-row" hidden></div>
           <p id="pick-dis-hint" class="muted note-line"></p>
+          <div class="picker-row custom-row">
+            <input type="text" id="custom-dis-name" placeholder="Custom disadvantage (descriptor)" />
+            <input type="number" id="custom-dis-level" min="1" step="1" class="tiny-num" placeholder="Lvl" title="Optional level" />
+            <input type="number" id="custom-dis-cost" step="1" class="tiny-num" placeholder="Pts" title="Point cost (entered as positive; stored as refund)" />
+            <button type="button" id="btn-add-custom-dis">Add custom</button>
+          </div>
           <ul id="editor-list-dis" class="editor-list"></ul>
 
           <h3>Quirks</h3>
@@ -354,7 +366,20 @@
             <input type="number" id="pick-skill-pts" min="0.5" step="0.5" value="1" class="tiny-num" />
             <button type="button" id="btn-add-skill">Add</button>
           </div>
-          <p class="muted note-line">Edit points/spec/TL inline. Physical skills allow 0.5-point half increments.</p>
+          <div class="picker-row custom-row">
+            <input type="text" id="custom-skill-name" placeholder="Custom skill (descriptor)" />
+            <select id="custom-skill-attr" class="tiny-num" title="Controlling attribute (optional)">
+              <option value="">Attr?</option>
+              <option value="ST">ST</option>
+              <option value="DX">DX</option>
+              <option value="IQ">IQ</option>
+              <option value="HT">HT</option>
+            </select>
+            <input type="number" id="custom-skill-level" min="0" step="1" class="tiny-num" placeholder="Lvl" title="Optional level" />
+            <input type="number" id="custom-skill-pts" min="0" step="0.5" class="tiny-num" placeholder="Pts" title="Point cost" />
+            <button type="button" id="btn-add-custom-skill">Add custom</button>
+          </div>
+          <p class="muted note-line">Edit points/spec/TL inline. Physical skills allow 0.5-point half increments. Custom skills are character-level freeform entries.</p>
           <ul id="editor-list-skills" class="editor-list"></ul>
         </div>
 

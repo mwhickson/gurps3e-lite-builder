@@ -495,6 +495,10 @@ button.danger {
   gap: 0.3rem;
 }
 
+.custom-row input[type="text"] { min-width: 12rem; }
+.custom-row select.tiny-num { width: 4.5rem; flex: 0 0 auto; }
+
+
 .tiny-num {
   width: 5.5rem;
   font: inherit;
