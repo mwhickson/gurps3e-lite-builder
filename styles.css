@@ -538,6 +538,13 @@ button.danger {
   padding: 0.25rem 0.45rem;
   font-weight: 600;
 }
+
+.random-row { margin-bottom: 0.75rem; }
+.mini-btn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.78rem;
+}
+
 .attr-delta {
   min-height: 1.1em;
 }

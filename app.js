@@ -50,7 +50,8 @@ export async function loadDataPack(basePath = "./data") {
     "advantages",
     "disadvantages",
     "skills",
-    "equipment"
+    "equipment",
+    "identity"
   ];
 
   const entries = await Promise.all(
@@ -483,8 +484,13 @@ export function computeCharacter(charState, data) {
   const dodge = move + combatReflexesMod;
 
   // Starting wealth calculation
+  const eraKey = charState.meta?.era;
+  const wealthByEra = attrData.startingWealthByEra || {};
   const eraBase =
-    attrData.startingWealthByEra?.[charState.meta?.era] ?? 1000;
+    wealthByEra[eraKey] ??
+    ((eraKey === "modern" || eraKey === "scifi") ? wealthByEra["modern_scifi"] : undefined) ??
+    (eraKey === "fantasy_medieval" ? wealthByEra["fantasy_medieval"] : undefined) ??
+    1000;
   let wealthMultiplier = 1;
   for (const entry of [
     ...(charState.advantages || []),
@@ -984,6 +990,89 @@ function portraitByteSize(dataUrl) {
   const padding = (b64.match(/=+$/) || [""])[0].length;
   return Math.floor((b64.length * 3) / 4) - padding;
 }
+
+function pickOne(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return null;
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function randInt(min, max) {
+  const a = Math.ceil(Number(min));
+  const b = Math.floor(Number(max));
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return a;
+  return Math.floor(Math.random() * (b - a + 1)) + a;
+}
+
+function getIdentityConfig(data) {
+  const identity = data?.identity && typeof data.identity === "object" ? data.identity : null;
+  if (identity && Array.isArray(identity.eras) && identity.names) return identity;
+  return {
+    eras: [
+      { id: "fantasy_medieval", label: "Fantasy / Medieval", tlMin: 2, tlMax: 4, ageMin: 16, ageMax: 55, namePool: "fantasy" },
+      { id: "modern", label: "Modern", tlMin: 7, tlMax: 8, ageMin: 18, ageMax: 65, namePool: "modern" },
+      { id: "scifi", label: "Sci-Fi", tlMin: 9, tlMax: 12, ageMin: 18, ageMax: 80, namePool: "scifi" }
+    ],
+    names: { modern: { given: ["Alex"], family: ["Smith"] } },
+    appearance: { builds:["average build"], features:["sharp eyes"], styles:["practical clothes"] },
+    story: { origins:["comes from an ordinary background"], turningPoints:["a setback forced a change"], goals:["looking for a fresh start"] }
+  };
+}
+
+function pickEraForState(identity, state) {
+  const eras = Array.isArray(identity?.eras) ? identity.eras : [];
+  const current = eras.find((e) => e.id === state?.meta?.era);
+  return current || pickOne(eras) || { id: "fantasy_medieval", label: "Fantasy / Medieval", tlMin: 3, tlMax: 3, ageMin: 18, ageMax: 40, namePool: "fantasy" };
+}
+
+export function randomizeIdentityField(state, data, field) {
+  const identity = getIdentityConfig(data);
+  const eras = identity.eras || [];
+  let era = pickEraForState(identity, state);
+
+  if (field === "era" || field === "tlEra" || field === "all") {
+    era = pickOne(eras) || era;
+    state.meta.era = era.id;
+    state.meta.tl = randInt(era.tlMin ?? 0, era.tlMax ?? era.tlMin ?? 0);
+  }
+
+  // Ensure era reflects current selection for dependent fields
+  era = pickEraForState(identity, state);
+
+  if (field === "name" || field === "all") {
+    const pool = identity.names?.[era.namePool] || identity.names?.modern || Object.values(identity.names || {})[0];
+    const given = pickOne(pool?.given || ["Alex"]);
+    const family = pickOne(pool?.family || ["Smith"]);
+    state.meta.name = `${given} ${family}`.trim();
+  }
+
+  if (field === "age" || field === "all") {
+    state.meta.age = randInt(era.ageMin ?? 16, era.ageMax ?? 60);
+  }
+
+  if (field === "appearance" || field === "all") {
+    const a = identity.appearance || {};
+    const build = pickOne(a.builds || ["average build"]);
+    const feature = pickOne(a.features || ["alert eyes"]);
+    const style = pickOne(a.styles || ["practical clothes"]);
+    const demeanor = pickOne(a.demeanors || [""]);
+    const mark = pickOne(a.marks || [""]);
+    const lead = demeanor ? `${demeanor}, ${build}` : `${build}`;
+    let sentence = `${lead.charAt(0).toUpperCase() + lead.slice(1)}, with ${feature}, wearing ${style}.`;
+    if (mark) sentence += ` Notable: ${mark}.`;
+    state.meta.appearanceText = sentence;
+  }
+
+  if (field === "story" || field === "all") {
+    const s = identity.story || {};
+    const origin = pickOne(s.origins || ["comes from an ordinary background"]);
+    const turn = pickOne(s.turningPoints || ["a setback forced a change"]);
+    const goal = pickOne(s.goals || ["looking for a fresh start"]);
+    const cap = (str) => str ? str.charAt(0).toUpperCase() + str.slice(1) : str;
+    state.meta.story = `${cap(origin)}. ${cap(turn)}, and now they are ${goal}.`;
+  }
+
+  return state;
+}
+
 
 function syncPortraitUI(state) {
   const status = document.getElementById("portrait-status");
@@ -1878,6 +1967,19 @@ async function boot() {
     });
     bindMeta("edit-appearance", "appearanceText");
     bindMeta("edit-story", "story");
+
+    // Identity randomization (brief inspiration only; no sourcebook text copied)
+    const randAndSync = (field, msg) => {
+      randomizeIdentityField(state, data, field);
+      syncInputsFromState();
+      refresh(msg);
+    };
+    document.getElementById("btn-rand-name")?.addEventListener("click", () => randAndSync("name", "Randomized name."));
+    document.getElementById("btn-rand-age")?.addEventListener("click", () => randAndSync("age", "Randomized age."));
+    document.getElementById("btn-rand-era")?.addEventListener("click", () => randAndSync("tlEra", "Randomized TL/era."));
+    document.getElementById("btn-rand-appearance")?.addEventListener("click", () => randAndSync("appearance", "Randomized appearance."));
+    document.getElementById("btn-rand-story")?.addEventListener("click", () => randAndSync("story", "Randomized story."));
+    document.getElementById("btn-rand-identity")?.addEventListener("click", () => randAndSync("all", "Randomized identity."));
 
     for (const stat of ["ST", "DX", "IQ", "HT"]) {
       document.getElementById(`edit-${stat.toLowerCase()}`)?.addEventListener("input", (e) => {

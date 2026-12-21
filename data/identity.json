@@ -1,0 +1,268 @@
+{
+  "meta": {
+    "version": 1,
+    "notes": "Original, brief inspiration tables for random identity generation. Not copied from GURPS sourcebooks or other projects."
+  },
+  "eras": [
+    {
+      "id": "fantasy_medieval",
+      "label": "Fantasy / Medieval",
+      "tlMin": 2,
+      "tlMax": 4,
+      "ageMin": 16,
+      "ageMax": 55,
+      "namePool": "fantasy"
+    },
+    {
+      "id": "modern",
+      "label": "Modern",
+      "tlMin": 7,
+      "tlMax": 8,
+      "ageMin": 18,
+      "ageMax": 65,
+      "namePool": "modern"
+    },
+    {
+      "id": "scifi",
+      "label": "Sci-Fi",
+      "tlMin": 9,
+      "tlMax": 12,
+      "ageMin": 18,
+      "ageMax": 80,
+      "namePool": "scifi"
+    }
+  ],
+  "names": {
+    "fantasy": {
+      "given": [
+        "Alden",
+        "Brenna",
+        "Cassian",
+        "Dara",
+        "Edric",
+        "Fenna",
+        "Garrick",
+        "Hale",
+        "Isolde",
+        "Jory",
+        "Kael",
+        "Liora",
+        "Merrin",
+        "Nessa",
+        "Orin",
+        "Perrin",
+        "Rowan",
+        "Sabine",
+        "Tomas",
+        "Willa",
+        "Bram",
+        "Elowen",
+        "Theron",
+        "Mira"
+      ],
+      "family": [
+        "Ashford",
+        "Blackwood",
+        "Carrow",
+        "Dunlow",
+        "Emberly",
+        "Frost",
+        "Gale",
+        "Hawthorn",
+        "Ironwood",
+        "Locke",
+        "Marsh",
+        "North",
+        "Oakley",
+        "Rivers",
+        "Stone",
+        "Thorne",
+        "Vale",
+        "Ward",
+        "Wren",
+        "York",
+        "Grey",
+        "Merrick"
+      ]
+    },
+    "modern": {
+      "given": [
+        "Alex",
+        "Blake",
+        "Casey",
+        "Devon",
+        "Elena",
+        "Frankie",
+        "Gray",
+        "Harper",
+        "Jordan",
+        "Kai",
+        "Logan",
+        "Morgan",
+        "Noah",
+        "Parker",
+        "Quinn",
+        "Riley",
+        "Sam",
+        "Taylor",
+        "Val",
+        "Zoe",
+        "Rae",
+        "Miles",
+        "Nico",
+        "Ivy"
+      ],
+      "family": [
+        "Bennett",
+        "Carter",
+        "Diaz",
+        "Ellis",
+        "Foster",
+        "Grant",
+        "Hayes",
+        "Kim",
+        "Lane",
+        "Mason",
+        "Nguyen",
+        "Okafor",
+        "Patel",
+        "Reed",
+        "Shaw",
+        "Sullivan",
+        "Torres",
+        "Walker",
+        "Young",
+        "Zhang",
+        "Merrick",
+        "Brooks"
+      ]
+    },
+    "scifi": {
+      "given": [
+        "Ari",
+        "Cira",
+        "Dax",
+        "Eren",
+        "Juno",
+        "Kade",
+        "Lio",
+        "Mira",
+        "Nova",
+        "Orion",
+        "Pax",
+        "Rhea",
+        "Sable",
+        "Tarin",
+        "Vega",
+        "Wren",
+        "Yara",
+        "Zed",
+        "Nyx",
+        "Cass",
+        "Sol",
+        "Kira",
+        "Ren",
+        "Vale"
+      ],
+      "family": [
+        "Ardent",
+        "Brant",
+        "Cobalt",
+        "Drift",
+        "Echo",
+        "Farrel",
+        "Graves",
+        "Halcyon",
+        "Ivers",
+        "Kestrel",
+        "Morrow",
+        "Novak",
+        "Ortega",
+        "Quell",
+        "Rook",
+        "Sato",
+        "Tanis",
+        "Voss",
+        "Ward",
+        "Zen",
+        "Straker",
+        "Keene"
+      ]
+    }
+  },
+  "appearance": {
+    "builds": [
+      "slight",
+      "wiry",
+      "average build",
+      "broad-shouldered",
+      "stocky",
+      "tall and lean"
+    ],
+    "features": [
+      "sharp eyes",
+      "a weathered face",
+      "a quick smile",
+      "a scar across one brow",
+      "tired but alert eyes",
+      "an unmistakable stare",
+      "calloused hands",
+      "careful posture"
+    ],
+    "styles": [
+      "practical travel clothes",
+      "neat, understated clothing",
+      "worn but well-kept gear",
+      "flashy personal style",
+      "utilitarian workwear",
+      "formal attire with small personal touches"
+    ],
+    "demeanors": [
+      "calm",
+      "gruff",
+      "keen-eyed",
+      "confident",
+      "cautious",
+      "grim",
+      "charming",
+      "weary",
+      "curious",
+      "proud"
+    ],
+    "marks": [
+      "a faded scar",
+      "an old tattoo",
+      "a distinctive cloak pin",
+      "mismatched gloves",
+      "a chipped data slate",
+      "a family signet",
+      "a well-used tool belt",
+      "a travel-stained coat"
+    ]
+  },
+  "story": {
+    "origins": [
+      "grew up on the margins of society",
+      "comes from a modest but stable home",
+      "was trained by a demanding mentor",
+      "left home after a local scandal",
+      "served in a disciplined organization",
+      "learned to survive by improvisation"
+    ],
+    "turningPoints": [
+      "a bad job changed their priorities",
+      "they lost someone important and never forgot it",
+      "a chance discovery opened a new path",
+      "they made a promise they still intend to keep",
+      "they saw something they were not meant to see"
+    ],
+    "goals": [
+      "looking for a fresh start",
+      "trying to pay off an old debt",
+      "seeking proof of a buried truth",
+      "chasing competence and reputation",
+      "protecting someone who depends on them",
+      "hoping to turn a dangerous skill into a living"
+    ]
+  }
+}
