@@ -11,6 +11,16 @@ A lightweight, data-driven character builder for **GURPS Third Edition (Lite)**,
 - **Modernized 3e Styling:** Aims for the utilitarian clarity of 3rd Edition without heavy black sheet borders, pairing a clean desktop layout with a `@media print` stylesheet.
 - **Local-First Persistence:** Built around `localStorage` auto-save, JSON import/export, and print-to-PDF output.
 
+## Screenshots
+
+### Character Sheet
+
+![Character Sheet](support/screenshot-character-sheet.png)
+
+### Character Editor
+
+![Character Editor](support/screenshot-character-editor.png)
+
 ## Project Layout
 
 ```text
